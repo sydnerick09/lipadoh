@@ -53,7 +53,7 @@
        Header
     ------------------------------ */
     .page-header {
-      height: 64px;
+      height: 54px;
       display: grid;
       grid-template-columns: 42px 1fr 42px;
       align-items: center;
@@ -94,8 +94,8 @@
        Payment category tabs
     ------------------------------ */
     .payment-tabs {
-      height: 57px;
-      margin-top: 4px;
+      height: 49px;
+      margin-top: 2px;
       padding: 4px;
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -129,7 +129,7 @@
        Favourites
     ------------------------------ */
     .favourites-section {
-      margin-top: 12px;
+      margin-top: 7px;
     }
 
     .section-heading {
@@ -156,7 +156,7 @@
 
     .favourite-add {
       width: 58px;
-      margin-top: 15px;
+      margin-top: 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -211,16 +211,16 @@
        Form labels and input fields
     ------------------------------ */
     .payment-form {
-      margin-top: 12px;
+      margin-top: 7px;
     }
 
     .field-group {
-      margin: 0 0 15px;
+      margin: 0 0 10px;
     }
 
     .field-label {
       display: block;
-      margin: 0 0 8px;
+      margin: 0 0 5px;
       color: #555;
       font-size: 14px;
       font-weight: 400;
@@ -228,7 +228,7 @@
 
     .input-shell {
       width: 100%;
-      height: 60px;
+      height: 52px;
       border: 1.4px solid #cfd5d5;
       border-radius: 9px;
       display: flex;
@@ -316,7 +316,7 @@
     }
 
     .method-title {
-      margin: 0 0 20px;
+      margin: 0 0 12px;
       font-size: 14px;
       font-weight: 700;
     }
@@ -324,11 +324,11 @@
     .method-options {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 12px;
     }
 
     .method-card {
-      height: 66px;
+      height: 58px;
       min-width: 0;
       position: relative;
       display: flex;
@@ -422,8 +422,8 @@
     ------------------------------ */
     .continue-button {
       width: 100%;
-      height: 62px;
-      margin-top: 12px;
+      height: 54px;
+      margin-top: 10px;
       transform: translateY(-4px);
       border: 0;
       border-radius: 9px;
@@ -590,6 +590,7 @@
     const recipientName = document.getElementById("recipientName");
     const continueButton = document.querySelector(".continue-button");
     let matchedRecipient = null;
+    let selectedPaymentMethod = document.querySelector(".method-card.selected")?.querySelector(".method-name")?.textContent.trim() || "";
     let lookupRequest = 0;
 
     const methodCards = document.querySelectorAll(".method-card");
@@ -599,6 +600,8 @@
         item.querySelector(".selected-corner")?.remove();
       });
       card.classList.add("selected"); card.setAttribute("aria-pressed", "true");
+      selectedPaymentMethod = card.querySelector(".method-name")?.textContent.trim() || ""; 
+      updateContinue();
       if (!card.querySelector(".selected-corner")) {
         const corner = document.createElement("span"); corner.className = "selected-corner";
         corner.setAttribute("aria-hidden", "true"); card.appendChild(corner);
@@ -610,7 +613,7 @@
       const phoneValid = phoneIsValid(phoneInput.value.trim());
       const amount = Number(amountInput.value);
       const amountValid = amountInput.value.trim() !== "" && Number.isFinite(amount) && amount > 0;
-      continueButton.disabled = !(phoneValid && amountValid && !!matchedRecipient?.name);
+      continueButton.disabled = !(phoneValid && amountValid && !!matchedRecipient?.name && !!selectedPaymentMethod);
       continueButton.style.backgroundColor = continueButton.disabled ? "#deddec" : "#239b36";
       continueButton.style.color = continueButton.disabled ? "#777783" : "#fff";
       phoneInput.closest(".input-shell").classList.toggle("has-value", phoneValid);
@@ -633,9 +636,10 @@
         if (requestId !== lookupRequest) return;
         if (error) { phoneMessage.textContent = "Could not verify recipient. Check Supabase setup."; }
         else if (data && data.length) {
-          matchedRecipient = { phone, name: data[0].recipient_name };
-          recipientName.textContent = data[0].recipient_name || "";
-          phoneMessage.textContent = "";
+          const resolvedName = data[0].recipient_name || data[0].name || "";
+          matchedRecipient = resolvedName ? { phone, name: resolvedName } : null;
+          recipientName.textContent = resolvedName;
+          phoneMessage.textContent = resolvedName ? "" : "No saved recipient matches this number.";
         } else { phoneMessage.textContent = "No saved recipient matches this number."; }
       } catch (err) { if (requestId === lookupRequest) phoneMessage.textContent = "Recipient lookup unavailable."; }
       updateContinue();
@@ -658,6 +662,7 @@
       const payload = {
         phone: phoneInput.value.trim(),
         name: matchedRecipient?.name || "",
+        paymentMethod: selectedPaymentMethod,
         amount: Number(amountInput.value), currency: "Ksh", createdAt: new Date().toISOString()
       };
       sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
