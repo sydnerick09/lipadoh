@@ -125,14 +125,14 @@
     color: white; background: #35a936; font: 400 16px Roboto, Arial, sans-serif;
     box-shadow: 0 2px 4px rgba(0,0,0,.13); cursor: pointer;
   }
-  .confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);display:grid;place-items:center;padding:18px;z-index:10000}\n  .confirm-card{width:min(100%,390px);background:#fff;border-radius:14px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.25)}\n  .confirm-card h2{margin:0 0 10px;font-size:21px}\n  .confirm-card p{margin:8px 0;color:#555;overflow-wrap:anywhere}\n  .confirm-card button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:9px;background:#35a936;color:white;font-size:16px}\n  .nav-bar {
+\n  .nav-bar {
     position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
     width: 145px; height: 4px; border-radius: 5px; background: #666;
   }
   @media (min-width: 600px) {
     body { background: #f7f7f7; padding: 22px 0; }
     .screen { min-height: calc(100svh - 44px); box-shadow: 0 0 18px rgba(0,0,0,.05); }
-    .confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);display:grid;place-items:center;padding:18px;z-index:10000}\n  .confirm-card{width:min(100%,390px);background:#fff;border-radius:14px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.25)}\n  .confirm-card h2{margin:0 0 10px;font-size:21px}\n  .confirm-card p{margin:8px 0;color:#555;overflow-wrap:anywhere}\n  .confirm-card button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:9px;background:#35a936;color:white;font-size:16px}\n  .nav-bar { position: absolute; bottom: 8px; }
+  \n  .nav-bar { position: absolute; bottom: 8px; }
   }
   @media (max-width: 360px) {
     .screen { padding-left: 12px; padding-right: 12px; }
@@ -257,7 +257,7 @@
   <div class="nav-bar" aria-hidden="true"></div>
 </main>
 
-<div class="confirm-overlay" id="confirmationModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmationTitle"><section class="confirm-card"><h2 id="confirmationTitle">Payment details confirmed</h2><p>Please review the customer details below. This demo does not send or verify money.</p><p><strong>Customer Name:</strong> <span id="confirmName"></span></p><p><strong>Phone Number:</strong> <span id="confirmPhone"></span></p><p><strong>Amount:</strong> <span id="confirmAmount"></span></p><button type="button" id="closeConfirmation">Close</button></section></div>\n\n<div class="notification-overlay" id="transactionNotification" hidden role="status" aria-live="polite">
+<div class="notification-overlay" id="transactionNotification" hidden role="status" aria-live="polite">
   <section class="notification-card" aria-label="Demo transaction notification">
     <div class="notification-head">
       <span class="truecaller-word">SMS</span>
