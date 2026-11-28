@@ -2,9 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    {
-      "source": "/mpesa.admin",
-      "destination": "/admin.html"
-    }
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/mpesa.admin", "destination": "/admin.html" }
   ]
 }

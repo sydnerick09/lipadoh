@@ -1,6 +1,6 @@
 # Supabase-backed M-PESA receipt simulator (demo)
 
-This project uses the supplied HTML pages as its UI base and adds a Supabase-backed recipient directory and admin login. Deployment domain: https://rrrrrkkdk.vercel.app/. Admin URL: https://rrrrrkkdk.vercel.app/mpesa.admin. It is a **visual/demo simulator only**: it does not initiate, send, or verify a real M-PESA payment. The receipt is not proof of payment.
+This project uses the supplied HTML pages as its UI base and adds a Supabase-backed recipient directory and admin login. Deployment domain: https://lipadoh.vercel.app/. Admin URL: https://lipadoh.vercel.app/mpesa.admin. It is a **visual/demo simulator only**: it does not initiate, send, or verify a real M-PESA payment. The receipt is not proof of payment.
 
 ## Files
 - `index.html` — phone lookup and amount entry.
@@ -22,7 +22,7 @@ This project uses the supplied HTML pages as its UI base and adds a Supabase-bac
    - `SUPABASE_ANON_KEY`: the anon/public/publishable key from your project
 6. Do **not** use the `service_role` or secret key in any browser file. Do not send it to GitHub or Vercel static frontend.
 7. Deploy the folder to Vercel as a static site. Keep the HTML files, `supabase-config.js`, and `vercel.json` in the project root.
-8. Open https://rrrrrkkdk.vercel.app/mpesa.admin (or /admin.html), sign in with the admin email/password, and add recipients. Configure or reset the password in Supabase Authentication → Users; do not hard-code a password in frontend files. Customers use the root page to enter the full phone number and amount.
+8. Open https://lipadoh.vercel.app/admin (or /mpesa.admin), sign in with the admin email/password, and add recipients. Configure or reset the password in Supabase Authentication → Users; do not hard-code a password in frontend files. Customers use the root page to enter the full phone number and amount.
 
 ## Phone and receipt behavior
 - Only exact 10-digit numbers beginning `07` or `01` are accepted.

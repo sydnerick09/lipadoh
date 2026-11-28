@@ -1,7 +1,7 @@
-GWENO M-PESA DEMO — DEPLOYMENT CHECKLIST
+Lipadoh M-PESA DEMO — DEPLOYMENT CHECKLIST
 
-Your deployment domain: https://rrrrrkkdk.vercel.app/
-Admin panel URL: https://rrrrrkkdk.vercel.app/mpesa.admin
+Your deployment domain: https://lipadoh.vercel.app/
+Admin panel URL: https://lipadoh.vercel.app/mpesa.admin
 
 IMPORTANT: This ZIP cannot contain your admin password because you have not supplied one and passwords must not be embedded in public website code. Configure it in Supabase as follows:
 

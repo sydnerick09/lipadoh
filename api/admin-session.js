@@ -8,7 +8,7 @@ module.exports = (req, res) => {
   const token = decodeURIComponent(raw.slice(COOKIE.length + 1));
   const [expiry, signature] = token.split(".");
   const expected = crypto.createHmac("sha256", password).update(String(expiry)).digest("hex");
-  const valid = /^\\d+$/.test(expiry || "") && Number(expiry) > Date.now() &&
+  const valid = /^\d+$/.test(expiry || "") && Number(expiry) > Date.now() &&
     typeof signature === "string" && signature.length === expected.length &&
     crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
   return res.status(200).json({ authenticated: valid });

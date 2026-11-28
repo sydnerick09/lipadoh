@@ -1,8 +1,7 @@
 /*
-  REQUIRED: Replace both placeholders with values from your own Supabase project.
-  Supabase Dashboard -> Project Settings -> API (or Data API / API Keys).
-  Use the Project URL and anon/public/publishable key ONLY.
-  NEVER put a service_role or secret key in this browser file.
+  Public browser configuration for Lipadoh.
+  The Supabase publishable/anon key is designed for client use.
+  Never put a service_role or secret key in this file.
 */
-const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_PUBLIC_KEY_HERE";
+const SUPABASE_URL = "https://weonglyxkeepdwhglloc.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_9h_h0bBTeybaj8RXsVs7mQ_LGWxMGvs";
