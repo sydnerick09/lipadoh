@@ -141,14 +141,10 @@
     .success { font-size: 20px; }
   }
 
-  /* Truecaller-style transaction notification */
+  /* Demo notification appears at the top after Done. */
   .notification-overlay {
-    position: fixed; inset: 0 0 auto 0; z-index: 9999;
-    pointer-events: none; padding: 0 7px;
-  }
-  .notification-accent {
-    height: 5px; background: #26e99a; margin: 0 -7px 7px;
-    box-shadow: 0 0 8px rgba(38,233,154,.45);
+    position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    pointer-events: none; padding: max(8px, env(safe-area-inset-top)) 7px 0;
   }
   .notification-card {
     pointer-events: auto; width: 100%; max-width: 430px;
@@ -260,28 +256,27 @@
   <div class="nav-bar" aria-hidden="true"></div>
 </main>
 
-  <div class="notification-accent"></div>
-  <section class="notification-card" aria-label="Demo transaction notification">
-    <div class="notification-head">
-      <span class="truecaller-word">DEMO</span>
-      <span class="notification-time" id="notificationTime">SMS&nbsp; • &nbsp;9:13</span>
-      <button class="notification-close" id="dismissNotification" type="button" aria-label="Dismiss notification">×</button>
-    </div>
-    <div class="notification-content">
-      <div class="notification-app">
-        <span class="mpesa-mark">M-PESA</span>
-        <span>Payment preview</span>
+  <div class="notification-overlay" id="transactionNotification" hidden>
+    <section class="notification-card" aria-label="Demo transaction notification" role="status">
+      <div class="notification-head">
+        <span class="truecaller-word">DEMO</span>
+        <span class="notification-time" id="notificationTime">SMS&nbsp; • &nbsp;9:13</span>
+        <button class="notification-close" id="dismissNotification" type="button" aria-label="Dismiss notification">×</button>
       </div>
-      <div class="notification-amount" id="notificationAmount"></div>
-      <div class="notification-recipient" id="notificationRecipient"></div>
-    </div>
-    <div class="notification-actions">
-      <span>Demo preview</span>
-      <span>Close</span>
-    </div>
-  </section>
-  <div class="notification-accent" style="margin-top:7px"></div>
-</div>
+      <div class="notification-content">
+        <div class="notification-app">
+          <span class="mpesa-mark">M-PESA</span>
+          <span>Payment preview</span>
+        </div>
+        <div class="notification-amount" id="notificationAmount"></div>
+        <div class="notification-recipient" id="notificationRecipient"></div>
+      </div>
+      <div class="notification-actions">
+        <span>Demo preview</span>
+        <span>Close</span>
+      </div>
+    </section>
+  </div>
 
 <script>
 (() => {
@@ -297,7 +292,7 @@
   document.getElementById("receiptPhone").textContent = "Phone number: " + receiptData.phone;
   document.getElementById("notificationTime").textContent = now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   document.getElementById("notificationAmount").textContent = `- KSH ${money(receiptData.amount)}`;
-  document.getElementById("notificationRecipient").textContent = "Paid to " + receiptData.name + " • " + receiptData.phone;
+  document.getElementById("notificationRecipient").textContent = receiptData.name;
 
   const doneButton = document.querySelector(".done");
   const notification = document.getElementById("transactionNotification");
