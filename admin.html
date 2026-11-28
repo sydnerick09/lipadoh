@@ -1,7 +1,86 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GWENO Admin</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#222;font:16px Arial,sans-serif}.wrap{max-width:620px;margin:7vh auto;padding:18px}.panel{background:#fff;border:1px solid #ddd;border-radius:12px;padding:24px;box-shadow:0 5px 20px #0000000b}h1{font-size:24px;margin-top:0}label{display:block;margin:14px 0 6px}input,button{font:inherit;width:100%;padding:13px;border:1px solid #ccc;border-radius:8px}button{margin-top:16px;border:0;background:#218a2e;color:#fff;cursor:pointer}p{line-height:1.5}.error{color:#b3261e}.hidden{display:none}</style></head><body><main class="wrap"><section class="panel" id="login"><h1>Lipadoh Admin Login</h1><p>Enter the administrator password to access the dashboard.</p><form id="form"><label for="password">Administrator password</label><input id="password" type="password" autocomplete="current-password" required><button>Sign in</button></form><p id="message" class="error" role="status"></p></section><section class="panel hidden" id="dashboard"><h1>Admin Dashboard</h1><p>Administrator authentication succeeded. You are signed in to the Lipadoh admin area.</p><p>Customer and payment data remain in the configured Supabase project. This static demo does not initiate or verify real M-PESA payments.</p><button id="logout">Sign out</button></section></main><script>
-const login=document.getElementById("login"), dashboard=document.getElementById("dashboard"), message=document.getElementById("message");
-async function check(){const r=await fetch("/api/admin-session",{credentials:"same-origin"});const d=await r.json();login.classList.toggle("hidden",!!d.authenticated);dashboard.classList.toggle("hidden",!d.authenticated)}
-document.getElementById("form").addEventListener("submit",async e=>{e.preventDefault();message.textContent="";const r=await fetch("/api/admin-login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({password:document.getElementById("password").value})});const d=await r.json();if(!r.ok){message.textContent=d.error||"Login failed.";return}document.getElementById("password").value="";await check()});
-document.getElementById("logout").addEventListener("click",async()=>{await fetch("/api/admin-logout",{method:"POST",credentials:"same-origin"});await check()});check();
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lipadoh Admin — Recipients</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#222;font:16px Arial,sans-serif}
+.wrap{max-width:900px;margin:5vh auto;padding:18px}.panel{background:#fff;border:1px solid #ddd;border-radius:12px;padding:24px;margin-bottom:18px;box-shadow:0 5px 20px #0000000b}
+h1{font-size:24px;margin:0 0 12px}h2{font-size:19px;margin:0 0 14px}
+label{display:block;margin:14px 0 6px}input,button{font:inherit;padding:12px;border:1px solid #ccc;border-radius:8px}
+input{width:100%}button{border:0;background:#218a2e;color:#fff;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+form .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}form button{margin-top:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top button{width:auto}
+#message{min-height:20px;color:#b3261e}.ok{color:#218a2e!important}.hidden{display:none}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+td button{background:#b3261e;padding:8px 12px}.note{color:#666;font-size:13px;line-height:1.5}
+@media(max-width:600px){.wrap{padding:10px}.panel{padding:16px}form .grid{grid-template-columns:1fr}table{font-size:13px}th,td{padding:9px 4px}}
+</style>
+</head>
+<body><main class="wrap">
+<section class="panel" id="login">
+<h1>Lipadoh Admin Login</h1><p>Sign in to manage recipient names and phone numbers.</p>
+<form id="loginForm"><label for="password">Administrator password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">Sign in</button></form>
+<p id="loginMessage" role="status"></p>
+</section>
+<div id="dashboard" class="hidden">
+<section class="panel">
+<div class="top"><h1>Recipient directory</h1><button id="logout" type="button">Sign out</button></div>
+<p class="note">Add a phone number and its recipient name. A matching number on the payment page will show this name. This demo does not process or verify payments.</p>
+<form id="recipientForm">
+<div class="grid"><div><label for="phone">Phone number</label><input id="phone" inputmode="numeric" maxlength="10" placeholder="0712345678" required></div>
+<div><label for="recipientName">Recipient name</label><input id="recipientName" maxlength="120" placeholder="Full recipient name" required></div></div>
+<button id="saveButton" type="submit">Save recipient</button><button id="cancelEdit" type="button" class="hidden" style="background:#666;margin-left:8px">Cancel edit</button>
+<p id="message" role="status"></p>
+</form>
+</section>
+<section class="panel"><h2>Saved recipients</h2><div style="overflow-x:auto"><table><thead><tr><th>Phone</th><th>Recipient name</th><th>Added</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</div>
+</main>
+<script>
+const login=document.getElementById("login"), dashboard=document.getElementById("dashboard");
+const loginMessage=document.getElementById("loginMessage"), message=document.getElementById("message");
+const form=document.getElementById("recipientForm"), rows=document.getElementById("rows");
+let editingPhone=null, recipients=[];
+async function api(url,options={}) {
+  const r=await fetch(url,{credentials:"same-origin",...options});
+  const d=await r.json().catch(()=>({error:"Unexpected server response"}));
+  if(!r.ok) throw new Error(d.error||"Request failed");
+  return d;
+}
+async function checkSession(){
+ try{const d=await api("/api/admin-session");login.classList.toggle("hidden",!!d.authenticated);dashboard.classList.toggle("hidden",!d.authenticated);if(d.authenticated)loadRecipients();}
+ catch{login.classList.remove("hidden");dashboard.classList.add("hidden");}
+}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();loginMessage.textContent="";
+ try{await api("/api/admin-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});document.getElementById("password").value="";await checkSession();}
+ catch(err){loginMessage.textContent=err.message;}
+});
+document.getElementById("logout").addEventListener("click",async()=>{await fetch("/api/admin-logout",{method:"POST",credentials:"same-origin"});await checkSession();});
+function safe(value){const el=document.createElement("span");el.textContent=value??"";return el.innerHTML;}
+async function loadRecipients(){
+ try{const d=await api("/api/admin-recipients");recipients=d.recipients||[];rows.innerHTML="";
+ if(!recipients.length){rows.innerHTML='<tr><td colspan="4">No recipients added yet.</td></tr>';return;}
+ recipients.forEach(r=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${safe(r.phone)}</td><td>${safe(r.recipient_name)}</td><td>${safe(r.created_at?new Date(r.created_at).toLocaleDateString():"—")}</td><td><button type="button" data-edit="${safe(r.phone)}" style="background:#218a2e;margin:0 5px 5px 0">Edit</button><button type="button" data-delete="${safe(r.phone)}" style="margin:0 0 5px">Delete</button></td>`;rows.appendChild(tr);});
+ }catch(err){message.textContent=err.message;}
+}
+function resetForm(){editingPhone=null;form.reset();document.getElementById("saveButton").textContent="Save recipient";document.getElementById("cancelEdit").classList.add("hidden");}
+document.getElementById("cancelEdit").addEventListener("click",resetForm);
+rows.addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-edit]"), del=e.target.closest("[data-delete]");
+ if(edit){const r=recipients.find(x=>x.phone===edit.dataset.edit);if(!r)return;editingPhone=r.phone;document.getElementById("phone").value=r.phone;document.getElementById("recipientName").value=r.recipient_name;document.getElementById("saveButton").textContent="Update recipient";document.getElementById("cancelEdit").classList.remove("hidden");message.textContent="";return;}
+ if(del&&confirm("Delete this recipient?")){try{await api("/api/admin-recipients?phone="+encodeURIComponent(del.dataset.delete),{method:"DELETE"});message.className="ok";message.textContent="Recipient deleted.";await loadRecipients();}catch(err){message.className="";message.textContent=err.message;}}
+});
+form.addEventListener("submit",async e=>{
+ e.preventDefault();message.className="";message.textContent="";
+ const phone=document.getElementById("phone").value.replace(/\D/g,""),recipient_name=document.getElementById("recipientName").value.trim();
+ if(!/^0[17]\d{8}$/.test(phone)){message.textContent="Enter a valid 10-digit Kenyan number starting with 07 or 01.";return;}
+ if(!recipient_name){message.textContent="Enter the recipient name.";return;}
+ const button=document.getElementById("saveButton");button.disabled=true;
+ try{await api("/api/admin-recipients",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,recipient_name,old_phone:editingPhone})});message.className="ok";message.textContent=editingPhone?"Recipient updated.":"Recipient saved.";resetForm();await loadRecipients();}
+ catch(err){message.textContent=err.message;}
+ finally{button.disabled=false;}
+});
+checkSession();
 </script></body></html>

@@ -1,31 +1,65 @@
--- Run this in Supabase SQL Editor.
+-- Lipadoh recipient directory: run in Supabase SQL Editor.
+-- Uses the existing public.recipients table and preserves the app's recipient_name field.
+
 create table if not exists public.recipients (
   id uuid primary key default gen_random_uuid(),
-  phone text not null unique check (phone ~ '^0[17][0-9]{8}$'),
-  recipient_name text not null check (length(trim(recipient_name)) between 1 and 120),
+  phone text not null unique,
+  recipient_name text,
+  name text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.admin_users (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  created_at timestamptz not null default now()
-);
+alter table public.recipients add column if not exists recipient_name text;
+alter table public.recipients add column if not exists name text;
+alter table public.recipients add column if not exists created_at timestamptz not null default now();
+alter table public.recipients add column if not exists updated_at timestamptz not null default now();
+
+-- Backfill both name columns, including rows created by earlier test SQL.
+update public.recipients
+set recipient_name = coalesce(nullif(trim(recipient_name), ''), nullif(trim(name), '')),
+    name = coalesce(nullif(trim(name), ''), nullif(trim(recipient_name), ''))
+where nullif(trim(recipient_name), '') is null
+   or nullif(trim(name), '') is null;
+
+-- Keep the two name columns synchronized for compatibility with earlier versions.
+create or replace function public.sync_recipient_names()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if TG_OP = 'INSERT' then
+    new.recipient_name := coalesce(nullif(trim(new.recipient_name), ''), nullif(trim(new.name), ''));
+    new.name := coalesce(nullif(trim(new.name), ''), nullif(trim(new.recipient_name), ''));
+  elsif new.recipient_name is distinct from old.recipient_name then
+    new.name := new.recipient_name;
+  elsif new.name is distinct from old.name then
+    new.recipient_name := new.name;
+  end if;
+  if new.recipient_name is null or length(trim(new.recipient_name)) = 0 then
+    raise exception 'Recipient name is required';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists recipients_sync_names on public.recipients;
+create trigger recipients_sync_names
+before insert or update on public.recipients
+for each row execute function public.sync_recipient_names();
+
+-- Only Kenyan 10-digit mobile numbers used by the app.
+alter table public.recipients drop constraint if exists recipients_phone_format;
+alter table public.recipients add constraint recipients_phone_format
+check (phone ~ '^0[17][0-9]{8}$') not valid;
 
 alter table public.recipients enable row level security;
-alter table public.admin_users enable row level security;
 
--- Admin users may read/change directory. Ordinary users cannot select the table.
-create policy "Admins manage recipients" on public.recipients
-  for all to authenticated
-  using (exists (select 1 from public.admin_users a where a.user_id = auth.uid()))
-  with check (exists (select 1 from public.admin_users a where a.user_id = auth.uid()));
-
-create policy "Admins can read own admin record" on public.admin_users
-  for select to authenticated using (user_id = auth.uid());
-
--- Public lookup returns only the matching name, never the whole phone directory.
-create or replace function public.lookup_recipient(phone_number text)
+-- Public app can look up one matching number; it cannot list or write the directory.
+drop function if exists public.lookup_recipient(text);
+create function public.lookup_recipient(phone_number text)
 returns table(recipient_name text)
 language sql
 security definer
@@ -33,7 +67,7 @@ set search_path = ''
 stable
 as $$
   select r.recipient_name
-  from public.recipients r
+  from public.recipients as r
   where r.phone = phone_number
     and phone_number ~ '^0[17][0-9]{8}$'
   limit 1;
@@ -42,6 +76,5 @@ $$;
 revoke all on function public.lookup_recipient(text) from public;
 grant execute on function public.lookup_recipient(text) to anon, authenticated;
 
--- After creating your admin user in Supabase Authentication > Users,
--- copy that user's UUID and run:
--- insert into public.admin_users (user_id) values ('PASTE-AUTH-USER-UUID-HERE');
+-- Admin CRUD is performed by /api/admin-recipients using the Vercel-only
+-- SUPABASE_SERVICE_ROLE_KEY. Do not expose that key in browser code.
