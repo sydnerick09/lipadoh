@@ -41,19 +41,21 @@ module.exports=async(req,res)=>{
   if(!isAdmin(req)) return res.status(401).json({error:"Admin login required."});
   try {
     if(req.method==="GET"){
-      const recipients=await supabase("recipients?select=id,phone,recipient_name,created_at&order=created_at.desc");
+      const recipients=await supabase("recipients?select=id,phone,recipient_name,transaction_cost,created_at&order=created_at.desc");
       return res.status(200).json({recipients});
     }
     if(req.method==="POST"){
       const body=req.body||{};
       const phone=String(body.phone||"").replace(/\D/g,"");
       const recipient_name=String(body.recipient_name||"").trim();
+      const transaction_cost=Number(body.transaction_cost ?? 0);
       const oldPhone=body.old_phone?String(body.old_phone).replace(/\D/g,""):null;
       if(!validPhone(phone)) return res.status(400).json({error:"Enter a valid 10-digit Kenyan phone number starting with 07 or 01."});
+      if(!Number.isFinite(transaction_cost)||transaction_cost<0) return res.status(400).json({error:"Transaction cost must be zero or greater."});
       if(!recipient_name||recipient_name.length>120) return res.status(400).json({error:"Recipient name is required (maximum 120 characters)."});
       if(oldPhone && oldPhone!==phone) await supabase("recipients?phone=eq."+encodeURIComponent(oldPhone),{method:"DELETE",prefer:"return=minimal"});
       const query="recipients?on_conflict=phone";
-      const saved=await supabase(query,{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:JSON.stringify([{phone,recipient_name,name:recipient_name,updated_at:new Date().toISOString()}])});
+      const saved=await supabase(query,{method:"POST",prefer:"resolution=merge-duplicates,return=representation",body:JSON.stringify([{phone,recipient_name,name:recipient_name,transaction_cost,updated_at:new Date().toISOString()}])});
       return res.status(200).json({recipient:saved&&saved[0]||null});
     }
     if(req.method==="DELETE"){

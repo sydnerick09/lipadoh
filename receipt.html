@@ -125,14 +125,14 @@
     color: white; background: #35a936; font: 400 16px Roboto, Arial, sans-serif;
     box-shadow: 0 2px 4px rgba(0,0,0,.13); cursor: pointer;
   }
-  .nav-bar { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 145px; height: 4px; border-radius: 5px; background: #666; }
+  .confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);display:grid;place-items:center;padding:18px;z-index:10000}\n  .confirm-card{width:min(100%,390px);background:#fff;border-radius:14px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.25)}\n  .confirm-card h2{margin:0 0 10px;font-size:21px}\n  .confirm-card p{margin:8px 0;color:#555;overflow-wrap:anywhere}\n  .confirm-card button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:9px;background:#35a936;color:white;font-size:16px}\n  .nav-bar {
     position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
     width: 145px; height: 4px; border-radius: 5px; background: #666;
   }
   @media (min-width: 600px) {
     body { background: #f7f7f7; padding: 22px 0; }
     .screen { min-height: calc(100svh - 44px); box-shadow: 0 0 18px rgba(0,0,0,.05); }
-  .nav-bar { position: absolute; bottom: 8px; }
+    .confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);display:grid;place-items:center;padding:18px;z-index:10000}\n  .confirm-card{width:min(100%,390px);background:#fff;border-radius:14px;padding:24px;box-shadow:0 12px 40px rgba(0,0,0,.25)}\n  .confirm-card h2{margin:0 0 10px;font-size:21px}\n  .confirm-card p{margin:8px 0;color:#555;overflow-wrap:anywhere}\n  .confirm-card button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:9px;background:#35a936;color:white;font-size:16px}\n  .nav-bar { position: absolute; bottom: 8px; }
   }
   @media (max-width: 360px) {
     .screen { padding-left: 12px; padding-right: 12px; }
@@ -141,10 +141,10 @@
     .success { font-size: 20px; }
   }
 
-  /* Demo notification appears at the top after Done. */
+  /* Truecaller-style transaction notification */
   .notification-overlay {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
-    pointer-events: none; padding: max(8px, env(safe-area-inset-top)) 7px 0;
+    position: fixed; inset: 0 0 auto 0; z-index: 9999;
+    pointer-events: none; padding: 0 7px;
   }
   .notification-card {
     pointer-events: auto; width: 100%; max-width: 430px;
@@ -210,12 +210,13 @@
     </div>
   </header>
 
-  <p style="max-width:430px;margin:0 auto 12px;padding:8px 15px;background:#fff3cd;color:#664d03;font:600 12px Arial,sans-serif;text-align:center">DEMO RECEIPT — NOT PROOF OF PAYMENT</p>\n  <section class="receipt" aria-label="Demo transaction receipt">
+  <p style="max-width:430px;margin:0 auto 12px;padding:8px 15px;background:#fff3cd;color:#664d03;font:600 12px Arial,sans-serif;text-align:center">DEMO RECEIPT — NOT PROOF OF PAYMENT</p>
+  <section class="receipt" aria-label="Demo transaction receipt">
     <div class="party" aria-hidden="true">🎉</div>
-    <h1 class="success">Demo receipt<br>preview</h1>
+    <h1 class="success">Your transaction was successful.</h1>
     <p class="date" id="receiptDate"></p>
     <p class="amount" id="receiptAmount"></p>
-    <p class="cost">Demo only — no money was sent.</p>
+    <p class="cost" id="receiptCost">Transaction cost: Ksh 0.00</p>
     <div class="transaction">
       <span id="transactionId"></span><i class="copy-icon" aria-hidden="true"></i><span class="copy">Copy</span>
     </div>
@@ -256,27 +257,27 @@
   <div class="nav-bar" aria-hidden="true"></div>
 </main>
 
-  <div class="notification-overlay" id="transactionNotification" hidden>
-    <section class="notification-card" aria-label="Demo transaction notification" role="status">
-      <div class="notification-head">
-        <span class="truecaller-word">DEMO</span>
-        <span class="notification-time" id="notificationTime">SMS&nbsp; • &nbsp;9:13</span>
-        <button class="notification-close" id="dismissNotification" type="button" aria-label="Dismiss notification">×</button>
+<div class="confirm-overlay" id="confirmationModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmationTitle"><section class="confirm-card"><h2 id="confirmationTitle">Payment details confirmed</h2><p>Please review the customer details below. This demo does not send or verify money.</p><p><strong>Customer Name:</strong> <span id="confirmName"></span></p><p><strong>Phone Number:</strong> <span id="confirmPhone"></span></p><p><strong>Amount:</strong> <span id="confirmAmount"></span></p><button type="button" id="closeConfirmation">Close</button></section></div>\n\n<div class="notification-overlay" id="transactionNotification" hidden role="status" aria-live="polite">
+  <section class="notification-card" aria-label="Demo transaction notification">
+    <div class="notification-head">
+      <span class="truecaller-word">SMS</span>
+      <span class="notification-time" id="notificationTime">9:13 AM</span>
+      <button class="notification-close" id="dismissNotification" type="button" aria-label="Dismiss notification">×</button>
+    </div>
+    <div class="notification-content">
+      <div class="notification-app">
+        <span class="mpesa-mark">M-PESA</span>
+        <span>Payment preview</span>
       </div>
-      <div class="notification-content">
-        <div class="notification-app">
-          <span class="mpesa-mark">M-PESA</span>
-          <span>Payment preview</span>
-        </div>
-        <div class="notification-amount" id="notificationAmount"></div>
-        <div class="notification-recipient" id="notificationRecipient"></div>
-      </div>
-      <div class="notification-actions">
-        <span>Demo preview</span>
-        <span>Close</span>
-      </div>
-    </section>
-  </div>
+      <div class="notification-amount" id="notificationAmount"></div>
+      <div class="notification-recipient" id="notificationRecipient"></div>
+    </div>
+    <div class="notification-actions">
+      <span>Mark as read</span>
+      <span>View Profile</span>
+    </div>
+  </section>
+</div>
 
 <script>
 (() => {
@@ -284,15 +285,21 @@
   if (!receiptData) { window.location.replace("index.html"); return; }
   const money = n => Number(n).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
   const now = new Date(receiptData.createdAt);
-  document.getElementById("receiptDate").textContent = now.toLocaleString("en-GB", {day:"2-digit",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+  const day = now.getDate();
+  const suffix = (day % 100 >= 11 && day % 100 <= 13) ? "th" : ({1:"st",2:"nd",3:"rd"}[day % 10] || "th");
+  const datePart = `${day}${suffix} ${now.toLocaleDateString("en-GB", {month:"short",year:"numeric"})}`;
+  const timePart = now.toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit",hour12:true});
+  document.getElementById("receiptDate").textContent = `${datePart} / ${timePart}`;
   document.getElementById("receiptAmount").textContent = `Ksh ${money(receiptData.amount)}`;
+  const transactionCost = Math.max(0, Number(receiptData.transactionCost || 0));
+  document.getElementById("receiptCost").textContent = `Transaction cost: Ksh ${money(transactionCost)}`;
   document.getElementById("transactionId").textContent = "ID: DEMO" + Math.random().toString(36).slice(2,10).toUpperCase();
   document.getElementById("receiptName").textContent = receiptData.name;
-  document.getElementById("recipientInitials").textContent = receiptData.name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  document.getElementById("recipientInitials").textContent = receiptData.name.split(/\\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
   document.getElementById("receiptPhone").textContent = "Phone number: " + receiptData.phone;
-  document.getElementById("notificationTime").textContent = now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("notificationTime").textContent = timePart;
   document.getElementById("notificationAmount").textContent = `- KSH ${money(receiptData.amount)}`;
-  document.getElementById("notificationRecipient").textContent = receiptData.name;
+  document.getElementById("notificationRecipient").textContent = "Paid to " + receiptData.name;
 
   const doneButton = document.querySelector(".done");
   const notification = document.getElementById("transactionNotification");

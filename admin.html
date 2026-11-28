@@ -29,18 +29,21 @@ td button{background:#b3261e;padding:8px 12px}.note{color:#666;font-size:13px;li
 <p class="note">Add a phone number and its recipient name. A matching number on the payment page will show this name. This demo does not process or verify payments.</p>
 <form id="recipientForm">
 <div class="grid"><div><label for="phone">Phone number</label><input id="phone" inputmode="numeric" maxlength="10" placeholder="0712345678" required></div>
-<div><label for="recipientName">Recipient name</label><input id="recipientName" maxlength="120" placeholder="Full recipient name" required></div></div>
+<div><label for="recipientName">Recipient name</label><input id="recipientName" maxlength="120" placeholder="Full recipient name" required></div>
+<div><label for="transactionCost">Transaction cost (Ksh)</label><input id="transactionCost" type="number" min="0" step="0.01" value="0.00" required></div></div>
 <button id="saveButton" type="submit">Save recipient</button><button id="cancelEdit" type="button" class="hidden" style="background:#666;margin-left:8px">Cancel edit</button>
 <p id="message" role="status"></p>
 </form>
 </section>
-<section class="panel"><h2>Saved recipients</h2><div style="overflow-x:auto"><table><thead><tr><th>Phone</th><th>Recipient name</th><th>Added</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="panel"><h2>Saved recipients</h2><div style="overflow-x:auto"><table><thead><tr><th>Phone</th><th>Recipient name</th><th>Transaction cost (Ksh)</th><th>Added</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
 </div>
 </main>
 <script>
 const login=document.getElementById("login"), dashboard=document.getElementById("dashboard");
 const loginMessage=document.getElementById("loginMessage"), message=document.getElementById("message");
 const form=document.getElementById("recipientForm"), rows=document.getElementById("rows");
+const costInput=document.getElementById("transactionCost");
 let editingPhone=null, recipients=[];
 async function api(url,options={}) {
   const r=await fetch(url,{credentials:"same-origin",...options});
@@ -61,24 +64,25 @@ document.getElementById("logout").addEventListener("click",async()=>{await fetch
 function safe(value){const el=document.createElement("span");el.textContent=value??"";return el.innerHTML;}
 async function loadRecipients(){
  try{const d=await api("/api/admin-recipients");recipients=d.recipients||[];rows.innerHTML="";
- if(!recipients.length){rows.innerHTML='<tr><td colspan="4">No recipients added yet.</td></tr>';return;}
- recipients.forEach(r=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${safe(r.phone)}</td><td>${safe(r.recipient_name)}</td><td>${safe(r.created_at?new Date(r.created_at).toLocaleDateString():"—")}</td><td><button type="button" data-edit="${safe(r.phone)}" style="background:#218a2e;margin:0 5px 5px 0">Edit</button><button type="button" data-delete="${safe(r.phone)}" style="margin:0 0 5px">Delete</button></td>`;rows.appendChild(tr);});
+ if(!recipients.length){rows.innerHTML='<tr><td colspan="5">No recipients added yet.</td></tr>';return;}
+ recipients.forEach(r=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${safe(r.phone)}</td><td>${safe(r.recipient_name)}</td><td>${safe(Number(r.transaction_cost||0).toFixed(2))}</td><td>${safe(r.created_at?new Date(r.created_at).toLocaleDateString():"—")}</td><td><button type="button" data-edit="${safe(r.phone)}" style="background:#218a2e;margin:0 5px 5px 0">Edit</button><button type="button" data-delete="${safe(r.phone)}" style="margin:0 0 5px">Delete</button></td>`;rows.appendChild(tr);});
  }catch(err){message.textContent=err.message;}
 }
-function resetForm(){editingPhone=null;form.reset();document.getElementById("saveButton").textContent="Save recipient";document.getElementById("cancelEdit").classList.add("hidden");}
+function resetForm(){editingPhone=null;form.reset();costInput.value="0.00";document.getElementById("saveButton").textContent="Save recipient";document.getElementById("cancelEdit").classList.add("hidden");}
 document.getElementById("cancelEdit").addEventListener("click",resetForm);
 rows.addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit]"), del=e.target.closest("[data-delete]");
- if(edit){const r=recipients.find(x=>x.phone===edit.dataset.edit);if(!r)return;editingPhone=r.phone;document.getElementById("phone").value=r.phone;document.getElementById("recipientName").value=r.recipient_name;document.getElementById("saveButton").textContent="Update recipient";document.getElementById("cancelEdit").classList.remove("hidden");message.textContent="";return;}
+ if(edit){const r=recipients.find(x=>x.phone===edit.dataset.edit);if(!r)return;editingPhone=r.phone;document.getElementById("phone").value=r.phone;document.getElementById("recipientName").value=r.recipient_name;costInput.value=Number(r.transaction_cost||0).toFixed(2);document.getElementById("saveButton").textContent="Update recipient";document.getElementById("cancelEdit").classList.remove("hidden");message.textContent="";return;}
  if(del&&confirm("Delete this recipient?")){try{await api("/api/admin-recipients?phone="+encodeURIComponent(del.dataset.delete),{method:"DELETE"});message.className="ok";message.textContent="Recipient deleted.";await loadRecipients();}catch(err){message.className="";message.textContent=err.message;}}
 });
 form.addEventListener("submit",async e=>{
  e.preventDefault();message.className="";message.textContent="";
- const phone=document.getElementById("phone").value.replace(/\D/g,""),recipient_name=document.getElementById("recipientName").value.trim();
+ const phone=document.getElementById("phone").value.replace(/\D/g,""),recipient_name=document.getElementById("recipientName").value.trim(),transaction_cost=Number(costInput.value);
  if(!/^0[17]\d{8}$/.test(phone)){message.textContent="Enter a valid 10-digit Kenyan number starting with 07 or 01.";return;}
  if(!recipient_name){message.textContent="Enter the recipient name.";return;}
+ if(!Number.isFinite(transaction_cost)||transaction_cost<0){message.textContent="Enter a valid transaction cost of zero or more.";return;}
  const button=document.getElementById("saveButton");button.disabled=true;
- try{await api("/api/admin-recipients",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,recipient_name,old_phone:editingPhone})});message.className="ok";message.textContent=editingPhone?"Recipient updated.":"Recipient saved.";resetForm();await loadRecipients();}
+ try{await api("/api/admin-recipients",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone,recipient_name,transaction_cost,old_phone:editingPhone})});message.className="ok";message.textContent=editingPhone?"Recipient updated.":"Recipient saved.";resetForm();await loadRecipients();}
  catch(err){message.textContent=err.message;}
  finally{button.disabled=false;}
 });
