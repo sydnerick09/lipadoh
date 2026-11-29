@@ -1,5 +1,5 @@
-const CACHE = 'gweno-pwa-shell-v2';
-const SHELL = ['/index.html','/send-money.html','/lipa.html','/buy-goods.html','/paybill.html','/pochi.html','/receipt.html','/manifest.webmanifest','/icons/gweno-192.png','/icons/gweno-512.png'];
+const CACHE = 'gweno-pwa-shell-v1';
+const SHELL = ['/store', '/manifest.webmanifest', '/icons/gweno-192.png', '/icons/gweno-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });

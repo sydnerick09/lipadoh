@@ -329,23 +329,16 @@
   const datePart = `${day}${suffix} ${now.toLocaleDateString("en-GB", {month:"short",year:"numeric"})}`;
   const timePart = now.toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit",hour12:true});
   document.getElementById("receiptDate").textContent = `${datePart} / ${timePart}`;
+  document.getElementById("receiptAmount").textContent = `Ksh ${money(receiptData.amount)}`;
   const transactionCost = Math.max(0, Number(receiptData.transactionCost || 0));
-  document.getElementById("receiptAmount").textContent = `Ksh ${money(Number(receiptData.amount || 0) + transactionCost)}`;
   document.getElementById("receiptCost").textContent = `Transaction cost: Ksh ${money(transactionCost)}`;
-<<<<<<< HEAD
   document.getElementById("transactionId").textContent = "ID: DEMO" + Math.random().toString(36).slice(2,10).toUpperCase();
-  document.getElementById("receiptName").textContent = receiptData.name || (receiptData.type === "send" ? "Recipient" : "Registered business");
-  document.getElementById("recipientInitials").textContent = String(receiptData.name || "GW").split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
-  document.getElementById("receiptPhone").textContent = receiptData.type === "goods" ? "Till number: " + receiptData.identifier : receiptData.type === "bill" ? "Pay Bill: " + receiptData.identifier + " · Account: " + receiptData.account : "Phone number: " + receiptData.phone;
-=======
-  document.getElementById("transactionId").textContent = "ID: UKTH" + Math.random().toString(36).slice(2,10).toUpperCase();
   document.getElementById("receiptName").textContent = receiptData.name;
   document.getElementById("recipientInitials").textContent = receiptData.name.split(/\\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
   document.getElementById("receiptPhone").textContent = "Phone number: " + receiptData.phone;
->>>>>>> dd145b5953eaa42faec52946c6e6dcd707f43c44
   document.getElementById("notificationTime").textContent = timePart;
   document.getElementById("notificationAmount").textContent = `- KSH ${money(receiptData.amount)}`;
-  document.getElementById("notificationRecipient").textContent = "Payment to " + (receiptData.name || "registered business");
+  document.getElementById("notificationRecipient").textContent = "Paid to " + receiptData.name;
 
   const doneButton = document.querySelector(".done");
   const notification = document.getElementById("transactionNotification");
