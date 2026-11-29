@@ -4,6 +4,12 @@
   "rewrites": [
     { "source": "/store", "destination": "/store.html" },
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/mpesa.admin", "destination": "/admin.html" }
+    { "source": "/mpesa.admin", "destination": "/admin.html" },
+    { "source": "/pochi", "destination": "/pochi.html" },
+    { "source": "/send-money", "destination": "/send-money.html" },
+    { "source": "/buy-goods", "destination": "/buy-goods.html" },
+    { "source": "/paybill", "destination": "/paybill.html" },
+    { "source": "/withdraw", "destination": "/withdraw.html" },
+    { "source": "/lipa", "destination": "/lipa.html" }
   ]
 }

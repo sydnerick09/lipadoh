@@ -5,7 +5,7 @@
 <title>GWENO Admin — Payment Directories</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#222;font:16px Arial,sans-serif}
-.wrap{max-width:900px;margin:5vh auto;padding:18px}.panel{background:#fff;border:1px solid #ddd;border-radius:12px;padding:24px;margin-bottom:18px;box-shadow:0 5px 20px #0000000b}
+.wrap{max-width:900px;margin:5vh auto;padding:18px}.home-link{display:inline-block;margin:0 0 14px;color:#218a2e;text-decoration:none;font-weight:700}.panel{background:#fff;border:1px solid #ddd;border-radius:12px;padding:24px;margin-bottom:18px;box-shadow:0 5px 20px #0000000b}
 h1{font-size:24px;margin:0 0 12px}h2{font-size:19px;margin:0 0 14px}
 label{display:block;margin:14px 0 6px}input,button{font:inherit;padding:12px;border:1px solid #ccc;border-radius:8px}
 input{width:100%}button{border:0;background:#218a2e;color:#fff;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
@@ -21,7 +21,7 @@ td button{background:#b3261e;padding:8px 12px}.note{color:#666;font-size:13px;li
   <link rel="apple-touch-icon" href="/icons/gweno-192.png">
   <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </head>
-<body><main class="wrap">
+<body><main class="wrap"><a class="home-link" href="/">← Back to GWENO</a>
 <section class="panel" id="login">
 <h1>GWENO Admin Login</h1><p>Sign in to manage recipient names and phone numbers.</p>
 <form id="loginForm"><label for="password">Administrator password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">Sign in</button></form>

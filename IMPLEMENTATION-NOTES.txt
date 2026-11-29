@@ -1,14 +1,12 @@
-GWENO payment flow integration
+GWENO INTEGRATION NOTES
 
-New homepage: index.html
-Existing Pochi UI preserved as pochi.html
-New flows: send-money.html, lipa.html, buy-goods.html, paybill.html
-Withdrawal tile points to withdraw.html, which explicitly states the existing simulator has no withdrawal workflow configured.
+- index.html is the unified home screen and highlights Pochi la Biashara.
+- pochi.html uses the existing recipient directory and generates a demo receipt.
+- send-money.html, buy-goods.html, and paybill.html use payment-flow.js and the shared public-lookup API.
+- Paybill lookup matches both paybill number and account number.
+- receipt.html displays the service and identifier from the selected flow and clearly represents a demo transaction.
+- admin.html manages recipients, Buy Goods till entries, and Paybill/account entries using authenticated Vercel API routes.
+- payment-directories-migration.sql creates the Buy Goods and Paybill tables and transaction-cost support.
+- Withdraw remains an information page because no withdrawal workflow or real balance source was supplied.
 
-Database: apply payment-directories-migration.sql in Supabase SQL Editor. Existing recipient table must have transaction_cost; if it does not, apply: ALTER TABLE public.recipients ADD COLUMN IF NOT EXISTS transaction_cost numeric(12,2) NOT NULL DEFAULT 0;
-
-Server environment variables required in Vercel: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_PASSWORD. The service-role key is used only by API routes and must never be placed in supabase-config.js or any browser code.
-
-The directory API provides authenticated admin CRUD for Buy Goods and Pay Bill. Public lookup returns only the exact matched record. This remains a simulator; no real payment is initiated or verified.
-
-Important limitation: the homepage's balance display is a placeholder and no existing balance source was found in the supplied project. Withdrawal is not implemented by the supplied project; no replacement withdrawal system was invented.
+This project does not initiate, send, or verify real M-PESA payments. See README.md.

@@ -1,25 +1,18 @@
-Lipadoh M-PESA DEMO — DEPLOYMENT CHECKLIST
+GWENO PAYMENTS — START HERE
 
-Your deployment domain: https://lipadoh.vercel.app/
-Admin panel URL: https://lipadoh.vercel.app/mpesa.admin
+This ZIP is one integrated demo application. Pochi la Biashara is the featured payment flow.
 
-IMPORTANT: This ZIP cannot contain your admin password because you have not supplied one and passwords must not be embedded in public website code. Configure it in Supabase as follows:
+1. Run supabase.sql in the Supabase SQL Editor.
+2. Run payment-directories-migration.sql in the Supabase SQL Editor.
+3. In Vercel Environment Variables set:
+   SUPABASE_URL
+   SUPABASE_SERVICE_ROLE_KEY (server-side only; never put it in browser files)
+   ADMIN_PASSWORD
+4. Deploy this folder as the Vercel project root.
+5. Open /mpesa.admin and sign in with the ADMIN_PASSWORD you configured.
+6. Add recipient phone numbers, Buy Goods till numbers, and Paybill/account combinations.
+7. Open the homepage and use Pochi la Biashara or the other connected payment screens.
 
-1. In Supabase, open Authentication > Users and create an admin user with the email/password you choose.
-2. Copy that user's UUID. In SQL Editor, run the final INSERT statement in supabase.sql after replacing PASTE-AUTH-USER-UUID-HERE with the UUID.
-3. In Project Settings > API, copy your Project URL and anon/public (publishable) key. Replace the two placeholders in supabase-config.js. Never put a service_role/secret key in this browser app.
-4. Run all of supabase.sql in SQL Editor (skip the final INSERT until the user is created and UUID is known).
-5. Deploy the contents of this folder to the Vercel project connected to rrrrrkkdk.vercel.app. The included vercel.json maps /mpesa.admin to admin.html.
-6. Visit the admin URL above and sign in using the email/password you created in Supabase.
+IMPORTANT: This is a demo simulator only. It does not initiate or verify real M-PESA payments. Demo receipts are not proof of payment.
 
-This is a demo receipt simulator only; it does not initiate or verify real M-PESA payments.
-
-See README.md for details.
-
-
-IMPORTANT CONFIGURATION
-1) This is a static HTML demo. Open supabase-config.js and replace SUPABASE_URL and SUPABASE_ANON_KEY with your Supabase Project URL and anon/publishable public key.
-2) Do not place a service_role/secret key in browser code or commit it to GitHub.
-3) Run supabase.sql in Supabase SQL Editor. Create an admin user in Authentication > Users, then insert that user's UUID into public.admin_users as shown at the bottom of the SQL.
-4) The admin route is /mpesa.admin and vercel.json rewrites it to admin.html. Deploy the project root containing index.html, admin.html, receipt.html, supabase-config.js, and vercel.json.
-5) This app is a visual demo only; it does not initiate, send, or verify M-PESA payments. Its receipt is clearly labeled demo and is not proof of payment.
+Read README.md for the full setup and deployment instructions.

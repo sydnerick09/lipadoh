@@ -14,6 +14,9 @@ alter table public.recipients add column if not exists recipient_name text;
 alter table public.recipients add column if not exists name text;
 alter table public.recipients add column if not exists created_at timestamptz not null default now();
 alter table public.recipients add column if not exists updated_at timestamptz not null default now();
+alter table public.recipients add column if not exists transaction_cost numeric(12,2) not null default 0;
+alter table public.recipients drop constraint if exists recipients_transaction_cost_nonnegative;
+alter table public.recipients add constraint recipients_transaction_cost_nonnegative check (transaction_cost >= 0) not valid;
 
 -- Backfill both name columns, including rows created by earlier test SQL.
 update public.recipients

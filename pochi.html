@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
-  <title>Lipa na M-PESA</title>
+  <title>Pochi la Biashara — GWENO</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <style>
@@ -813,6 +813,16 @@
     let matchedRecipient = null;
     let lookupRequest = 0;
 
+    document.querySelector(".back-button")?.addEventListener("click", () => {
+      if (history.length > 1) history.back(); else window.location.assign("/");
+    });
+    document.querySelectorAll(".payment-tab").forEach((tab, index) => {
+      tab.addEventListener("click", () => {
+        window.location.assign(["/buy-goods.html", "/paybill.html", "/pochi.html"][index]);
+      });
+    });
+    document.querySelector(".payment-form").addEventListener("submit", event => event.preventDefault());
+
     const methodCards = document.querySelectorAll(".method-card");
     methodCards.forEach(card => card.addEventListener("click", () => {
       methodCards.forEach(item => {
@@ -866,11 +876,13 @@
     });
     phoneInput.addEventListener("blur", lookupPhone);
     amountInput.addEventListener("input", updateContinue);
-    document.querySelector(".payment-form").addEventListener("submit", event => event.preventDefault());
     continueButton.addEventListener("click", () => {
       updateContinue();
       if (continueButton.disabled || !matchedRecipient?.name) return;
       const payload = {
+        service: "Pochi la Biashara",
+        identifierLabel: "Pochi phone number",
+        identifier: phoneInput.value.trim(),
         phone: phoneInput.value.trim(),
         name: matchedRecipient?.name || "",
         amount: Number(amountInput.value), transactionCost: Number(matchedRecipient?.transactionCost || 0), currency: "Ksh", createdAt: new Date().toISOString()

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ffffff">
-<title>M-PESA - Transaction Successful</title>
-<script src="supabase-config.js"></script>
+<title>GWENO — Demo Transaction Receipt</title>
+
 <style>
   * { box-sizing: border-box; }
   :root {
@@ -252,7 +252,8 @@
  
   <section class="receipt" aria-label="Demo transaction receipt">
     <div class="party" aria-hidden="true">🎉</div>
-    <h1 class="success">Your transaction was successful.</h1>
+    <h1 class="success">Demo transaction summary</h1>
+    <p style="margin:10px 0 0;color:#b3261e;font-size:11px;font-weight:700;letter-spacing:.35px">SIMULATED — NOT A PAYMENT CONFIRMATION</p>
     <p class="date" id="receiptDate"></p>
     <p class="amount" id="receiptAmount"></p>
     <p class="cost" id="receiptCost">Transaction cost: Ksh 0.00</p>
@@ -334,11 +335,19 @@
   document.getElementById("receiptCost").textContent = `Transaction cost: Ksh ${money(transactionCost)}`;
   document.getElementById("transactionId").textContent = "ID: DEMO" + Math.random().toString(36).slice(2,10).toUpperCase();
   document.getElementById("receiptName").textContent = receiptData.name;
-  document.getElementById("recipientInitials").textContent = receiptData.name.split(/\\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
-  document.getElementById("receiptPhone").textContent = "Phone number: " + receiptData.phone;
+  const serviceLabel = receiptData.service || "Pochi la Biashara";
+  const serviceHeading = document.querySelector(".success");
+  if (serviceHeading) serviceHeading.textContent = "Demo " + serviceLabel + " transaction";
+  const identifierText = (receiptData.identifierLabel || "Phone number") + ": " + (receiptData.identifier || receiptData.phone || "");
+  document.getElementById("receiptPhone").textContent = identifierText + (receiptData.account ? " / Account: " + receiptData.account : "");
+  const sendTo = document.querySelector(".sendto");
+  if (sendTo) sendTo.textContent = "DEMO RECIPIENT / BUSINESS";
+
+  document.getElementById("recipientInitials").textContent = receiptData.name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  // Identifier is rendered above for each payment type.
   document.getElementById("notificationTime").textContent = timePart;
   document.getElementById("notificationAmount").textContent = `- KSH ${money(receiptData.amount)}`;
-  document.getElementById("notificationRecipient").textContent = "Paid to " + receiptData.name;
+  document.getElementById("notificationRecipient").textContent = "Demo payment to " + receiptData.name;
 
   const doneButton = document.querySelector(".done");
   const notification = document.getElementById("transactionNotification");
