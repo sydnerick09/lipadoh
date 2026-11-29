@@ -332,7 +332,7 @@
   document.getElementById("receiptAmount").textContent = `Ksh ${money(receiptData.amount)}`;
   const transactionCost = Math.max(0, Number(receiptData.transactionCost || 0));
   document.getElementById("receiptCost").textContent = `Transaction cost: Ksh ${money(transactionCost)}`;
-  document.getElementById("transactionId").textContent = "ID: DEMO" + Math.random().toString(36).slice(2,10).toUpperCase();
+  document.getElementById("transactionId").textContent = "ID: UKTH" + Math.random().toString(36).slice(2,10).toUpperCase();
   document.getElementById("receiptName").textContent = receiptData.name;
   document.getElementById("recipientInitials").textContent = receiptData.name.split(/\\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
   document.getElementById("receiptPhone").textContent = "Phone number: " + receiptData.phone;
