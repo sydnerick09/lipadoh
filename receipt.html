@@ -125,14 +125,16 @@
     color: white; background: #35a936; font: 400 16px Roboto, Arial, sans-serif;
     box-shadow: 0 2px 4px rgba(0,0,0,.13); cursor: pointer;
   }
-\n  .nav-bar {
+
+  .nav-bar {
     position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
     width: 145px; height: 4px; border-radius: 5px; background: #666;
   }
   @media (min-width: 600px) {
     body { background: #f7f7f7; padding: 22px 0; }
     .screen { min-height: calc(100svh - 44px); box-shadow: 0 0 18px rgba(0,0,0,.05); }
-  \n  .nav-bar { position: absolute; bottom: 8px; }
+  
+  .nav-bar { position: absolute; bottom: 8px; }
   }
   @media (max-width: 360px) {
     .screen { padding-left: 12px; padding-right: 12px; }
@@ -191,6 +193,39 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .notification-card { animation: none; }
+  }
+
+
+  /* Responsive spacing refinements: CSS only; receipt markup and behavior remain unchanged. */
+  .screen {
+    width: min(100%, 430px);
+    padding: max(16px, env(safe-area-inset-top)) 16px
+      max(28px, calc(24px + env(safe-area-inset-bottom)));
+  }
+  .topbar { height: 60px; align-items: center; }
+  .receipt { margin-top: 14px; padding: 52px 18px 18px; border-radius: 12px; }
+  .party { width: 76px; height: 76px; top: -39px; font-size: 35px; }
+  .success { font-size: 21px; line-height: 1.35; }
+  .date { margin: 14px 0 18px; line-height: 1.4; }
+  .amount { margin-bottom: 18px; line-height: 1.25; }
+  .cost { margin-bottom: 10px; line-height: 1.4; }
+  .recipient { margin-top: 22px; min-height: 0; padding: 16px; }
+  .sendto { margin-bottom: 12px; }
+  .person { gap: 12px; }
+  .details { line-height: 1.5; overflow-wrap: anywhere; }
+  .actions { gap: 12px; margin: 20px 8px 22px; }
+  .action-icon { width: 40px; height: 40px; margin-bottom: 8px; }
+  .done { min-height: 48px; height: auto; margin-bottom: env(safe-area-inset-bottom); }
+  .nav-bar { bottom: max(8px, env(safe-area-inset-bottom)); }
+  @media (min-width: 600px) {
+    .screen { padding-top: 22px; padding-bottom: 42px; }
+    .nav-bar { bottom: 8px; }
+  }
+  @media (max-width: 360px) {
+    .screen { padding-left: 12px; padding-right: 12px; }
+    .receipt { padding-left: 12px; padding-right: 12px; }
+    .actions { margin-left: 2px; margin-right: 2px; gap: 8px; }
+    .success { font-size: 19px; }
   }
 
 </style>

@@ -478,6 +478,211 @@
       .method-name { font-size: 12px; }
       .method-balance { font-size: 10px; }
     }
+  
+
+    /* CSS-only layout refinement: consistent Safaricom-style spacing and responsive sizing */
+    :root {
+      --screen-width: 430px;
+      --mpesa-green: #218a2e;
+      --mpesa-green-dark: #176f25;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .app-screen {
+      width: min(100%, var(--screen-width));
+      min-height: 100dvh;
+      padding: max(4px, env(safe-area-inset-top)) 20px
+        max(28px, env(safe-area-inset-bottom));
+      overflow-x: clip;
+    }
+
+    .page-header {
+      height: 58px;
+      grid-template-columns: 40px minmax(0, 1fr) 40px;
+      margin: 0 -4px;
+    }
+
+    .page-title {
+      font-size: 18px;
+      letter-spacing: -.2px;
+    }
+
+    .payment-tabs {
+      height: 52px;
+      margin-top: 8px;
+      padding: 4px;
+      gap: 2px;
+    }
+
+    .payment-tab {
+      padding-inline: 5px;
+      font-size: 13px;
+    }
+
+    .favourites-section {
+      margin-top: 22px;
+    }
+
+    .section-heading {
+      min-height: 28px;
+    }
+
+    .section-heading h2 {
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .favourite-add {
+      width: 56px;
+      margin-top: 16px;
+      gap: 7px;
+    }
+
+    .add-circle {
+      width: 46px;
+      height: 46px;
+    }
+
+    .payment-form {
+      margin-top: 26px;
+    }
+
+    .field-group {
+      margin-bottom: 22px;
+    }
+
+    .field-label {
+      margin-bottom: 10px;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .input-shell {
+      height: 56px;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    .input-shell input {
+      padding-inline: 16px;
+      font-size: 15px;
+    }
+
+    .contact-button {
+      margin-right: 10px;
+    }
+
+    .currency {
+      padding-right: 16px;
+    }
+
+    .subtle-field-shadow {
+      height: 0;
+      margin: 0;
+      background: none;
+      filter: none;
+    }
+
+    .method-section {
+      margin-top: 28px;
+    }
+
+    .method-title {
+      margin-bottom: 14px;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .method-options {
+      gap: 12px;
+    }
+
+    .method-card {
+      min-height: 64px;
+      height: auto;
+      padding: 10px 8px;
+      border-radius: 8px;
+      gap: 8px;
+    }
+
+    .method-copy {
+      gap: 5px;
+    }
+
+    .method-name {
+      font-size: 13px;
+    }
+
+    .method-balance {
+      font-size: 10px;
+    }
+
+    .continue-button {
+      height: 54px;
+      margin-top: 28px;
+      transform: none;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+
+    .android-navigation {
+      bottom: max(8px, env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding: 24px 0;
+      }
+
+      .app-screen {
+        min-height: calc(100dvh - 48px);
+        padding: 8px 24px 36px;
+        border-radius: 12px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .app-screen {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .payment-tab {
+        font-size: 12px;
+        padding-inline: 3px;
+      }
+
+      .method-options {
+        gap: 8px;
+      }
+
+      .method-card {
+        gap: 6px;
+        padding-inline: 6px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .app-screen {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .method-logo {
+        width: 22px;
+        flex-basis: 22px;
+      }
+
+      .method-name {
+        font-size: 12px;
+      }
+    }
+
   </style>
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#218a2e">
