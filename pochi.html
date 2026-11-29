@@ -812,6 +812,7 @@
     const continueButton = document.querySelector(".continue-button");
     let matchedRecipient = null;
     let lookupRequest = 0;
+    let lookupTimer = null;
 
     document.querySelector(".back-button")?.addEventListener("click", () => {
       if (history.length > 1) history.back(); else window.location.assign("/");
@@ -867,12 +868,15 @@
     phoneInput.addEventListener("input", () => {
       phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
       matchedRecipient = null;
+      lookupRequest++;
+      clearTimeout(lookupTimer);
       phoneMessage.style.color = "#c62828";
       phoneMessage.style.fontWeight = "400";
       phoneMessage.textContent = phoneInput.value && !phoneIsValid(phoneInput.value)
         ? (phoneInput.value.length < 10 ? "Enter the complete 10-digit phone number." : "Use a number starting with 07 or 01.") : "";
       updateContinue();
-      if (phoneIsValid(phoneInput.value)) lookupPhone();
+      clearTimeout(lookupTimer);
+      if (phoneIsValid(phoneInput.value)) lookupTimer = setTimeout(lookupPhone, 250);
     });
     phoneInput.addEventListener("blur", lookupPhone);
     amountInput.addEventListener("input", updateContinue);

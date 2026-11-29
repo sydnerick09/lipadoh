@@ -1,2 +1,120 @@
-const crypto=require('crypto');const COOKIE='gweno_admin_session';function admin(req){const pw=process.env.ADMIN_PASSWORD||'';const raw=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(COOKIE+'='));if(!pw||!raw)return false;try{const [exp,sig]=decodeURIComponent(raw.slice(COOKIE.length+1)).split('.');const want=crypto.createHmac('sha256',pw).update(String(exp)).digest('hex');return /^\d+$/.test(exp)&&+exp>Date.now()&&sig&&sig.length===want.length&&crypto.timingSafeEqual(Buffer.from(sig),Buffer.from(want))}catch{return false}}
-module.exports=async(req,res)=>{res.setHeader('Cache-Control','no-store');if(!admin(req))return res.status(401).json({error:'Admin login required.'});const type=String(req.query.type||''),cfg=type==='goods'?['buy_goods','till_number']:type==='bill'?['pay_bills','paybill_number','account_number']:null;if(!cfg)return res.status(400).json({error:'Invalid directory type'});const base=(process.env.SUPABASE_URL||'').replace(/\/$/,'');const key=process.env.SUPABASE_SERVICE_ROLE_KEY||'';if(!base||!key)return res.status(500).json({error:'Supabase server configuration missing'});async function db(path,opt={}){const r=await fetch(base+'/rest/v1/'+path,{...opt,headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'return=representation',...(opt.headers||{})}});const t=await r.text();let d;try{d=t?JSON.parse(t):null}catch{}if(!r.ok)throw Error(d?.message||'Supabase request failed');return d}try{if(req.method==='GET'){return res.status(200).json({records:await db(cfg[0]+'?select=*&order=created_at.desc')})}if(req.method==='POST'){const b=req.body||{},id=String(b.identifier||'').replace(/\D/g,''),name=String(b.business_name||'').trim(),cost=Number(b.transaction_cost);if(!/^\d{5,20}$/.test(id)||!name||name.length>140||!Number.isFinite(cost)||cost<0)return res.status(400).json({error:'Enter a valid identifier, business name and non-negative cost.'});const account=type==='bill'?String(b.account_number||'').trim():'';if(type==='bill'&&(!account||account.length>80))return res.status(400).json({error:'Enter a valid account number.'});const row={ [cfg[1]]:id,business_name:name,transaction_cost:cost,updated_at:new Date().toISOString()};if(type==='bill')row.account_number=account;const saved=await db(cfg[0]+'?on_conflict='+(type==='bill'?'paybill_number,account_number':cfg[1]),{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify([row])});return res.status(200).json({record:saved?.[0]})}if(req.method==='DELETE'){const id=String(req.query.id||'').replace(/\D/g,'');if(!/^\d{5,20}$/.test(id))return res.status(400).json({error:'Invalid identifier'});const filter=cfg[1]+'=eq.'+encodeURIComponent(id)+(type==='bill'?'&account_number=eq.'+encodeURIComponent(String(req.query.account||'')):'');await db(cfg[0]+'?'+filter,{method:'DELETE',headers:{Prefer:'return=minimal'}});return res.status(200).json({ok:true})}return res.status(405).json({error:'Method not allowed'})}catch(e){return res.status(500).json({error:e.message})}};
+const crypto = require("crypto");
+const COOKIE = "gweno_admin_session";
+
+function isAdmin(req) {
+  const password = process.env.ADMIN_PASSWORD || "";
+  const raw = (req.headers.cookie || "").split(";").map(v => v.trim()).find(v => v.startsWith(COOKIE + "="));
+  if (!password || !raw) return false;
+  try {
+    const token = decodeURIComponent(raw.slice(COOKIE.length + 1));
+    const [expiry, signature] = token.split(".");
+    const expected = crypto.createHmac("sha256", password).update(String(expiry)).digest("hex");
+    return /^\d+$/.test(expiry || "") && Number(expiry) > Date.now() &&
+      typeof signature === "string" && signature.length === expected.length &&
+      crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+  } catch { return false; }
+}
+
+const TABLES = {
+  goods: { table: "buy_goods", id: "till_number", account: false },
+  bill: { table: "pay_bills", id: "paybill_number", account: true }
+};
+
+async function supabase(path, options = {}) {
+  const url = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url) || !key) {
+    throw new Error("Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel.");
+  }
+  const response = await fetch(`${url}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation",
+      ...(options.headers || {})
+    }
+  });
+  const raw = await response.text();
+  let data = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch {}
+  if (!response.ok) throw new Error(data?.message || `Supabase request failed (${response.status}).`);
+  return data;
+}
+
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  if (!isAdmin(req)) return res.status(401).json({ error: "Admin login required." });
+
+  const type = String(req.query.type || "");
+  const cfg = TABLES[type];
+  if (!cfg) return res.status(400).json({ error: "Invalid directory type." });
+
+  try {
+    if (req.method === "GET") {
+      const records = await supabase(`${cfg.table}?select=*&order=created_at.desc`);
+      return res.status(200).json({ records: records || [] });
+    }
+
+    if (req.method === "POST") {
+      const body = req.body || {};
+      const identifier = String(body.identifier || "").replace(/\D/g, "");
+      const businessName = String(body.business_name || "").trim();
+      const cost = Number(body.transaction_cost);
+      const account = String(body.account_number || "").trim();
+
+      if (!/^\d{5,20}$/.test(identifier)) {
+        return res.status(400).json({ error: "Enter a valid 5–20 digit till or paybill number." });
+      }
+      if (!businessName || businessName.length > 140) {
+        return res.status(400).json({ error: "Business name is required (maximum 140 characters)." });
+      }
+      if (!Number.isFinite(cost) || cost < 0) {
+        return res.status(400).json({ error: "Transaction cost must be zero or greater." });
+      }
+      if (cfg.account && (!account || account.length > 80)) {
+        return res.status(400).json({ error: "Enter a valid Paybill account number." });
+      }
+
+      const row = {
+        [cfg.id]: identifier,
+        business_name: businessName,
+        transaction_cost: cost,
+        updated_at: new Date().toISOString()
+      };
+      if (cfg.account) row.account_number = account;
+      const conflict = cfg.account ? "paybill_number,account_number" : cfg.id;
+      const saved = await supabase(`${cfg.table}?on_conflict=${conflict}`, {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify([row])
+      });
+      return res.status(200).json({ record: saved?.[0] || null });
+    }
+
+    if (req.method === "DELETE") {
+      const identifier = String(req.query.id || "").replace(/\D/g, "");
+      const account = String(req.query.account || "").trim();
+      if (!/^\d{5,20}$/.test(identifier)) {
+        return res.status(400).json({ error: "Invalid directory number." });
+      }
+      if (cfg.account && (!account || account.length > 80)) {
+        return res.status(400).json({ error: "Paybill account number is required for deletion." });
+      }
+      const filters = [`${cfg.id}=eq.${encodeURIComponent(identifier)}`];
+      if (cfg.account) filters.push(`account_number=eq.${encodeURIComponent(account)}`);
+      await supabase(`${cfg.table}?${filters.join("&")}`, {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" }
+      });
+      return res.status(200).json({ ok: true });
+    }
+
+    res.setHeader("Allow", "GET, POST, DELETE");
+    return res.status(405).json({ error: "Method not allowed." });
+  } catch (error) {
+    console.error("Admin directory error:", error);
+    return res.status(500).json({ error: error.message || "Directory operation failed." });
+  }
+};

@@ -1,1 +1,54 @@
-const config=()=>({url:(process.env.SUPABASE_URL||"").replace(/\/$/,""),key:process.env.SUPABASE_SERVICE_ROLE_KEY||""});module.exports=async(req,res)=>{res.setHeader("Cache-Control","no-store");if(req.method!=="GET")return res.status(405).json({error:"Method not allowed"});const type=String(req.query.type||""),id=String(req.query.id||""),account=String(req.query.account||"").trim();const table=type==="send"?"recipients":type==="goods"?"buy_goods":type==="bill"?"pay_bills":null;const valid=type==="send"?/^0[17]\d{8}$/.test(id):/^\d{5,20}$/.test(id);if(!table||!valid||(type==="bill"&&!account))return res.status(400).json({error:"Enter a valid identifier and account number"});const {url,key}=config();if(!url||!key)return res.status(503).json({error:"Directory lookup is not configured"});try{const field=type==="send"?"phone":type==="goods"?"till_number":"paybill_number";const accountFilter=type==="bill"?"&account_number=eq."+encodeURIComponent(account):"";const r=await fetch(url+"/rest/v1/"+table+"?select="+(type==="send"?"recipient_name": "business_name")+",transaction_cost&"+field+"=eq."+encodeURIComponent(id)+accountFilter+"&limit=1",{headers:{apikey:key,Authorization:"Bearer "+key}});if(!r.ok)throw Error("Directory lookup failed");const rows=await r.json();const x=rows[0];return res.status(200).json({record:x?{name:type==="send"?x.recipient_name:x.business_name,transaction_cost:x.transaction_cost}:null})}catch(e){return res.status(500).json({error:e.message})}};
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Method not allowed." });
+  }
+
+  const type = String(req.query.type || "");
+  const id = String(req.query.id || "").trim();
+  const account = String(req.query.account || "").trim();
+  const config = {
+    send: { table: "recipients", field: "phone", name: "recipient_name", valid: /^0[17]\d{8}$/ },
+    goods: { table: "buy_goods", field: "till_number", name: "business_name", valid: /^\d{5,20}$/ },
+    bill: { table: "pay_bills", field: "paybill_number", name: "business_name", valid: /^\d{5,20}$/ }
+  }[type];
+
+  if (!config || !config.valid.test(id) || (type === "bill" && (!account || account.length > 80))) {
+    return res.status(400).json({ error: "Enter a valid directory number" + (type === "bill" ? " and account number." : ".") });
+  }
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) || !SUPABASE_KEY) {
+    return res.status(503).json({ error: "Supabase directory connection is not configured." });
+  }
+
+  const params = new URLSearchParams({
+    select: `${config.name},transaction_cost`,
+    [config.field]: `eq.${id}`,
+    limit: "1"
+  });
+  if (type === "bill") params.set("account_number", `eq.${account}`);
+
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${config.table}?${params}`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+    });
+    const body = await response.json().catch(() => null);
+    if (!response.ok) {
+      console.error("Supabase directory lookup failed:", response.status, body?.message || "");
+      return res.status(502).json({ error: "Directory lookup failed. Please try again." });
+    }
+    const row = Array.isArray(body) ? body[0] : null;
+    return res.status(200).json({
+      record: row ? {
+        name: row[config.name] || "",
+        transaction_cost: Number(row.transaction_cost || 0)
+      } : null
+    });
+  } catch (error) {
+    console.error("Directory lookup error:", error);
+    return res.status(503).json({ error: "Directory service is temporarily unavailable." });
+  }
+};
