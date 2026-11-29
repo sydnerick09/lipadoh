@@ -15,7 +15,7 @@
     --muted: #858585;
     --light: #f6f6f6;
   }
-  html, body { margin: 0; min-height: 100%; background: #fff; }
+  html, body { margin: 0; min-height: 100%; min-height: 100dvh; background: #fff; }
   body {
     font-family: Roboto, "Arial", sans-serif;
     color: var(--text);
@@ -23,7 +23,7 @@
   }
   .screen {
     width: min(100%, 430px);
-    min-height: 100svh;
+    min-height: 100vh; min-height: 100dvh;
     margin: 0 auto;
     padding: 22px 15px 42px;
     position: relative;
@@ -133,6 +133,15 @@
     body { background: #f7f7f7; padding: 22px 0; }
     .screen { min-height: calc(100svh - 44px); box-shadow: 0 0 18px rgba(0,0,0,.05); }
   \n  .nav-bar { position: absolute; bottom: 8px; }
+  }
+  @media (max-width: 599px) {
+    .screen { min-height: 100vh; min-height: 100dvh; padding-bottom: max(42px, env(safe-area-inset-bottom)); }
+    .nav-bar { bottom: max(8px, env(safe-area-inset-bottom)); }
+    .notification-overlay { padding-top: max(7px, env(safe-area-inset-top)); }
+  }
+  @media (min-width: 600px) and (max-width: 1024px) {
+    .screen { width: min(100%, 560px); }
+    .notification-card { max-width: 560px; }
   }
   @media (max-width: 360px) {
     .screen { padding-left: 12px; padding-right: 12px; }
@@ -305,45 +314,28 @@
   const notification = document.getElementById("transactionNotification");
   const dismissButton = document.getElementById("dismissNotification");
   let notificationVisible = false;
-  let backStateAdded = false;
-  let showTimer;
 
   function showNotification() {
     notification.hidden = false;
     notificationVisible = true;
-
-    // Add a history entry so Android's device Back button dismisses the banner first.
-    if (!backStateAdded) {
-      history.pushState({ transactionNotification: true }, "");
-      backStateAdded = true;
-    }
   }
 
   function dismissNotification() {
-    if (!notificationVisible) return;
     notification.hidden = true;
     notificationVisible = false;
-    if (backStateAdded) {
-      backStateAdded = false;
-      // Remove the temporary history entry without navigating away from the page.
-      history.back();
-    }
   }
 
+  // Keep the receipt in the installed app. Notification actions must not
+  // navigate backward or close the app/fullscreen view.
   doneButton.addEventListener("click", () => {
-    window.clearTimeout(showTimer);
-    showTimer = window.setTimeout(showNotification, 3000);
+    if (notificationVisible) {
+      dismissNotification();
+      return;
+    }
+    showNotification();
   });
 
   dismissButton.addEventListener("click", dismissNotification);
-
-  window.addEventListener("popstate", () => {
-    if (notificationVisible) {
-      notification.hidden = true;
-      notificationVisible = false;
-      backStateAdded = false;
-    }
-  });
 })();
 </script>
 </body>
