@@ -850,6 +850,7 @@
         updateContinue(); return;
       }
       phoneMessage.style.color = "#858585";
+      phoneMessage.style.fontWeight = "400";
       phoneMessage.textContent = "Checking number…";
       try {
         const { data, error } = await db.rpc("lookup_recipient", { phone_number: phone });
@@ -859,6 +860,7 @@
           matchedRecipient = { phone, name: data[0].recipient_name, transactionCost: Number(data[0].transaction_cost || 0) };
           phoneMessage.textContent = data[0].recipient_name || "";
           phoneMessage.style.color = "#239b36";
+          phoneMessage.style.fontWeight = "700";
         } else { phoneMessage.textContent = "No saved recipient matches this number."; }
       } catch (err) { if (requestId === lookupRequest) phoneMessage.textContent = "Recipient lookup unavailable."; }
       updateContinue();
@@ -867,6 +869,7 @@
       phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
       matchedRecipient = null;
       phoneMessage.style.color = "#c62828";
+      phoneMessage.style.fontWeight = "400";
       phoneMessage.textContent = phoneInput.value && !phoneIsValid(phoneInput.value)
         ? (phoneInput.value.length < 10 ? "Enter the complete 10-digit phone number." : "Use a number starting with 07 or 01.") : "";
       updateContinue();
