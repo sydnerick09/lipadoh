@@ -702,7 +702,7 @@
   <link rel="apple-touch-icon" href="/icons/gweno-192.png">
   <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </head>
-<body><a href="index.html" class="back" style="display:block;padding:12px 16px;color:#218a2e;text-decoration:none">← Home</a>
+<body>
   <main class="app-screen">
     <header class="page-header">
       <button class="back-button" type="button" aria-label="Go back">
@@ -838,29 +838,18 @@
       amountInput.closest(".input-shell").classList.toggle("has-value", amountValid);
     }
     async function lookupPhone() {
-      const requestId = ++lookupRequest;
-      const phone = phoneInput.value.trim();
-      matchedRecipient = null;
-      phoneMessage.textContent = "";
-      phoneMessage.style.color = "#c62828";
+      const requestId = ++lookupRequest, phone = phoneInput.value.trim();
+      matchedRecipient = null; phoneMessage.textContent = ""; phoneMessage.style.color = "#c62828";
       if (!phoneIsValid(phone)) { updateContinue(); return; }
-      if (!db) {
-        phoneMessage.textContent = "Recipient lookup needs your Supabase project URL and public key.";
-        phoneMessage.style.color = "#858585";
-        updateContinue(); return;
-      }
-      phoneMessage.style.color = "#858585";
-      phoneMessage.style.fontWeight = "400";
-      phoneMessage.textContent = "Checking number…";
+      phoneMessage.style.color = "#858585"; phoneMessage.style.fontWeight = "400"; phoneMessage.textContent = "Checking number…";
       try {
-        const { data, error } = await db.rpc("lookup_recipient", { phone_number: phone });
+        const response = await fetch("/api/public-lookup?type=send&id=" + encodeURIComponent(phone), { cache: "no-store" });
+        const result = await response.json();
         if (requestId !== lookupRequest) return;
-        if (error) { phoneMessage.textContent = "Could not verify recipient. Check Supabase setup."; }
-        else if (data && data.length) {
-          matchedRecipient = { phone, name: data[0].recipient_name, transactionCost: Number(data[0].transaction_cost || 0) };
-          phoneMessage.textContent = data[0].recipient_name || "";
-          phoneMessage.style.color = "#239b36";
-          phoneMessage.style.fontWeight = "700";
+        if (!response.ok) throw new Error(result.error || "Lookup unavailable");
+        if (result.record) {
+          matchedRecipient = { phone, name: result.record.name, transactionCost: Number(result.record.transaction_cost || 0) };
+          phoneMessage.textContent = result.record.name || ""; phoneMessage.style.color = "#239b36"; phoneMessage.style.fontWeight = "700";
         } else { phoneMessage.textContent = "No saved recipient matches this number."; }
       } catch (err) { if (requestId === lookupRequest) phoneMessage.textContent = "Recipient lookup unavailable."; }
       updateContinue();

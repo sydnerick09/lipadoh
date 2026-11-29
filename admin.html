@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lipadoh Admin — Recipients</title>
+<title>GWENO Admin — Payment Directories</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#222;font:16px Arial,sans-serif}
 .wrap{max-width:900px;margin:5vh auto;padding:18px}.panel{background:#fff;border:1px solid #ddd;border-radius:12px;padding:24px;margin-bottom:18px;box-shadow:0 5px 20px #0000000b}
@@ -23,7 +23,7 @@ td button{background:#b3261e;padding:8px 12px}.note{color:#666;font-size:13px;li
 </head>
 <body><main class="wrap">
 <section class="panel" id="login">
-<h1>Lipadoh Admin Login</h1><p>Sign in to manage recipient names and phone numbers.</p>
+<h1>GWENO Admin Login</h1><p>Sign in to manage recipient names and phone numbers.</p>
 <form id="loginForm"><label for="password">Administrator password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">Sign in</button></form>
 <p id="loginMessage" role="status"></p>
 </section>
@@ -41,6 +41,10 @@ td button{background:#b3261e;padding:8px 12px}.note{color:#666;font-size:13px;li
 </section>
 <section class="panel"><h2>Saved recipients</h2><div style="overflow-x:auto"><table><thead><tr><th>Phone</th><th>Recipient name</th><th>Transaction cost (Ksh)</th><th>Added</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 
+<section class="panel" id="businessDirectory"><h2>Business payment directories</h2><p class="note">Manage Buy Goods by Till number and Pay Bill by Paybill number plus account number. These records control the business name shown on the matching payment page.</p>
+<label for="dirType">Directory</label><select id="dirType" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font:inherit"><option value="goods">Buy Goods (Till)</option><option value="bill">Pay Bill (Paybill + Account)</option></select>
+<form id="dirForm"><div class="grid"><div><label for="dirId" id="dirIdLabel">Till number</label><input id="dirId" inputmode="numeric" maxlength="20" required></div><div id="accountWrap" class="hidden"><label for="dirAccount">Account number</label><input id="dirAccount" maxlength="80"></div><div><label for="dirName">Business name</label><input id="dirName" maxlength="140" required></div><div><label for="dirCost">Transaction cost (KES)</label><input id="dirCost" type="number" min="0" step="0.01" value="0" required></div></div><button type="submit" id="dirSave">Save business</button><p id="dirMessage" role="status"></p></form>
+<div style="overflow-x:auto"><table><thead><tr><th>Identifier</th><th>Account</th><th>Business</th><th>Cost</th><th>Action</th></tr></thead><tbody id="dirRows"></tbody></table></div></section>
 </div>
 </main>
 <script>
@@ -91,4 +95,13 @@ form.addEventListener("submit",async e=>{
  finally{button.disabled=false;}
 });
 checkSession();
+
+const dirType=document.getElementById('dirType'),dirForm=document.getElementById('dirForm'),dirRows=document.getElementById('dirRows'),dirMessage=document.getElementById('dirMessage');
+function directoryType(){const bill=dirType.value==='bill';document.getElementById('accountWrap').classList.toggle('hidden',!bill);document.getElementById('dirAccount').required=bill;document.getElementById('dirIdLabel').textContent=bill?'Paybill number':'Till number';}
+async function loadDirectory(){try{const d=await api('/api/admin-directory?type='+dirType.value);dirRows.innerHTML='';(d.records||[]).forEach(r=>{const id=dirType.value==='bill'?r.paybill_number:r.till_number;const tr=document.createElement('tr');tr.innerHTML=`<td>${safe(id)}</td><td>${safe(r.account_number||'—')}</td><td>${safe(r.business_name)}</td><td>${safe(Number(r.transaction_cost||0).toFixed(2))}</td><td><button type="button" data-dir-delete="${safe(id)}" data-account="${safe(r.account_number||'')}" style="background:#b3261e">Delete</button></td>`;dirRows.appendChild(tr);});if(!dirRows.children.length)dirRows.innerHTML='<tr><td colspan="5">No businesses added.</td></tr>';}catch(e){dirMessage.textContent=e.message;}}
+dirType.addEventListener('change',()=>{directoryType();loadDirectory();});
+dirForm.addEventListener('submit',async e=>{e.preventDefault();dirMessage.textContent='';const identifier=document.getElementById('dirId').value.trim(),account_number=document.getElementById('dirAccount').value.trim(),business_name=document.getElementById('dirName').value.trim(),transaction_cost=Number(document.getElementById('dirCost').value);try{await api('/api/admin-directory?type='+dirType.value,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier,account_number,business_name,transaction_cost})});dirMessage.className='ok';dirMessage.textContent='Business saved.';dirForm.reset();directoryType();await loadDirectory();}catch(e){dirMessage.className='';dirMessage.textContent=e.message;}});
+dirRows.addEventListener('click',async e=>{const b=e.target.closest('[data-dir-delete]');if(!b||!confirm('Delete this business directory entry?'))return;try{await api('/api/admin-directory?type='+dirType.value+'&id='+encodeURIComponent(b.dataset.dirDelete)+'&account='+encodeURIComponent(b.dataset.account||''),{method:'DELETE'});await loadDirectory();}catch(e){dirMessage.textContent=e.message;}});
+const originalCheckSession=checkSession;checkSession=async function(){await originalCheckSession();if(!dashboard.classList.contains('hidden')){directoryType();loadDirectory();}};
+
 </script></body></html>

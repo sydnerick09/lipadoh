@@ -7,3 +7,8 @@ revoke all on public.buy_goods from anon,authenticated; revoke all on public.pay
 
 -- Ensure the existing recipient directory has a fixed transaction-cost field.
 alter table public.recipients add column if not exists transaction_cost numeric(12,2) not null default 0 check (transaction_cost >= 0);
+
+-- Paybill matching is by BOTH paybill number and account number.
+alter table public.pay_bills add column if not exists account_number text not null default '';
+alter table public.pay_bills drop constraint if exists pay_bills_paybill_number_key;
+create unique index if not exists pay_bills_number_account_unique on public.pay_bills(paybill_number, account_number);
