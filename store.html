@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#218a2e">
+  <meta name="description" content="Install GWENO Hub on your Android phone or tablet from your browser.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/gweno-192.png">
+  <title>Download GWENO Hub</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:#202520;font:16px/1.5 Arial,sans-serif;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:20px}.panel{width:min(100%,480px);background:#fff;border:1px solid #e1e6e1;border-radius:20px;padding:28px;text-align:center;box-shadow:0 8px 30px #12200e0d}.logo{width:88px;height:88px;margin:0 auto 16px;display:block}h1{font-size:27px;margin:0 0 8px}p{color:#5c655c;margin:8px 0 20px}.btn{display:block;width:100%;padding:15px 18px;border:0;border-radius:10px;background:#218a2e;color:white;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer}.help{font-size:14px;text-align:left;background:#f4f7f4;padding:14px;border-radius:10px;margin-top:18px}.help strong{display:block;margin-bottom:5px}.hidden{display:none}a.back{display:inline-block;margin-top:20px;color:#218a2e;font-weight:600;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <img class="logo" src="/icons/gweno-192.png" alt="GWENO">
+    <h1>Install GWENO Hub</h1>
+    <p>Get GWENO on your device’s home screen and open it like an app.</p>
+    <button id="install" class="btn" type="button">Download / Install app</button>
+    <section class="help" id="android-help"><strong>Android (Chrome)</strong>Tap the button above. If no prompt appears, open Chrome’s ⋮ menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</section>
+    <section class="help hidden" id="ios-help"><strong>iPhone / iPad (Safari)</strong>Tap Share, then choose <b>Add to Home Screen</b>.</section>
+    <a class="back" href="/">Continue to GWENO</a>
+  </main>
+  <script>
+    let installPrompt;
+    const button=document.getElementById('install');
+    const standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){document.getElementById('ios-help').classList.remove('hidden');document.getElementById('android-help').classList.add('hidden');button.textContent='How to add GWENO';button.addEventListener('click',()=>document.getElementById('ios-help').scrollIntoView({behavior:'smooth'}));}
+    else if(standalone){button.textContent='GWENO is installed';button.disabled=true;button.style.opacity='.7';}
+    window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;button.textContent='Install GWENO Hub';});
+    button.addEventListener('click',async()=>{if(!installPrompt){if(!/iPhone|iPad|iPod/i.test(navigator.userAgent))alert('If the install prompt is not shown, use your browser menu and select “Install app” or “Add to Home screen”.');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;});
+    window.addEventListener('appinstalled',()=>{button.textContent='GWENO is installed';button.disabled=true;});
+    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+  </script>
+</body>
+</html>

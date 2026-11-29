@@ -1,0 +1,8 @@
+GWENO PWA INSTALL
+
+After deploying these files to the site's existing HTTPS domain:
+- Open https://YOUR-DOMAIN/store in Android Chrome.
+- Tap “Download / Install app”. If Chrome does not show the prompt, use Chrome menu (⋮) > Install app / Add to Home screen.
+- The installed app opens in standalone app mode and uses the site's existing pages.
+
+This is a Progressive Web App (PWA), installed from the browser. It is not a standalone APK file. HTTPS is required for installation. The /store route is configured in vercel.json.
