@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ffffff">
-<title>GWENO — Demo Transaction Receipt</title>
+<title>GWENO — Transaction Receipt</title>
 
 <style>
   * { box-sizing: border-box; }
@@ -250,10 +250,10 @@
   </header>
 
  
-  <section class="receipt" aria-label="Demo transaction receipt">
+  <section class="receipt" aria-label="Transaction receipt">
     <div class="party" aria-hidden="true">🎉</div>
-    <h1 class="success">Demo transaction summary</h1>
-    <p style="margin:10px 0 0;color:#b3261e;font-size:11px;font-weight:700;letter-spacing:.35px">SIMULATED — NOT A PAYMENT CONFIRMATION</p>
+    <h1 class="success">Your transaction was successful.</h1>
+    
     <p class="date" id="receiptDate"></p>
     <p class="amount" id="receiptAmount"></p>
     <p class="cost" id="receiptCost">Transaction cost: Ksh 0.00</p>
@@ -262,7 +262,7 @@
     </div>
 
     <div class="recipient">
-      <p class="sendto">Send to:</p>
+      <p class="sendto">Send to</p>
       <div class="person">
         <div class="initials" id="recipientInitials"></div>
         <div class="details">
@@ -298,7 +298,7 @@
 </main>
 
 <div class="notification-overlay" id="transactionNotification" hidden role="status" aria-live="polite">
-  <section class="notification-card" aria-label="Demo transaction notification">
+  <section class="notification-card" aria-label="Transaction notification">
     <div class="notification-head">
       <span class="truecaller-word">truecaller</span>
       <span class="notification-time" id="notificationTime">SMS 9:30 AM</span>
@@ -337,17 +337,19 @@
   document.getElementById("receiptName").textContent = receiptData.name;
   const serviceLabel = receiptData.service || "Pochi la Biashara";
   const serviceHeading = document.querySelector(".success");
-  if (serviceHeading) serviceHeading.textContent = "Demo " + serviceLabel + " transaction";
-  const identifierText = (receiptData.identifierLabel || "Phone number") + ": " + (receiptData.identifier || receiptData.phone || "");
-  document.getElementById("receiptPhone").textContent = identifierText + (receiptData.account ? " / Account: " + receiptData.account : "");
+  if (serviceHeading) serviceHeading.textContent = "Your transaction was successful.";
+  const phoneNumber = receiptData.phone || receiptData.identifier || "";
+  document.getElementById("receiptPhone").textContent = phoneNumber;
   const sendTo = document.querySelector(".sendto");
-  if (sendTo) sendTo.textContent = "DEMO RECIPIENT / BUSINESS";
+  if (sendTo) sendTo.textContent = "Send to";
 
-  document.getElementById("recipientInitials").textContent = receiptData.name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  const recipientName = String(receiptData.name || "Recipient").trim();
+  document.getElementById("receiptName").textContent = recipientName;
+  document.getElementById("recipientInitials").textContent = recipientName.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
   // Identifier is rendered above for each payment type.
   document.getElementById("notificationTime").textContent = timePart;
   document.getElementById("notificationAmount").textContent = `- KSH ${money(receiptData.amount)}`;
-  document.getElementById("notificationRecipient").textContent = "Demo payment to " + receiptData.name;
+  document.getElementById("notificationRecipient").textContent = "Payment to " + receiptData.name;
 
   const doneButton = document.querySelector(".done");
   const notification = document.getElementById("transactionNotification");
