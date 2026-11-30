@@ -29,7 +29,7 @@ This is a **demo/simulator**. It does not connect to Safaricom Daraja, initiate 
 5. Redeploy the Vercel project after setting environment variables.
 6. Open `/mpesa.admin`, sign in with `ADMIN_PASSWORD`, and add recipient phone numbers, Buy Goods till numbers, and Paybill/account combinations.
 
-**Never put `SUPABASE_SERVICE_ROLE_KEY` in `supabase-config.js`, HTML, JavaScript delivered to browsers, or Git.** The browser publishable/anon key in `supabase-config.js` is public by design; privileged API calls run on Vercel.
+**Important:** Directory validation and demo transaction records use server-side Supabase APIs. A saved receipt is not a Safaricom confirmation. The application still does not initiate or verify a real M-PESA payment; Daraja/STK Push integration is not included.\n\n**Never put `SUPABASE_SERVICE_ROLE_KEY` in `supabase-config.js`, HTML, JavaScript delivered to browsers, or Git.** The browser publishable/anon key in `supabase-config.js` is public by design; privileged API calls run on Vercel.
 
 ## Deploy
 

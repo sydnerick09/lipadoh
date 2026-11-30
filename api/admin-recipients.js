@@ -46,10 +46,10 @@ module.exports=async(req,res)=>{
     }
     if(req.method==="POST"){
       const body=req.body||{};
-      const phone=String(body.phone||"").replace(/\D/g,"");
+      const phone=String(body.phone||"").trim();
       const recipient_name=String(body.recipient_name||"").trim();
       const transaction_cost=Number(body.transaction_cost ?? 0);
-      const oldPhone=body.old_phone?String(body.old_phone).replace(/\D/g,""):null;
+      const oldPhone=body.old_phone?String(body.old_phone).trim():null;
       if(!validPhone(phone)) return res.status(400).json({error:"Enter a valid 10-digit Kenyan phone number starting with 07 or 01."});
       if(!Number.isFinite(transaction_cost)||transaction_cost<0) return res.status(400).json({error:"Transaction cost must be zero or greater."});
       if(!recipient_name||recipient_name.length>120) return res.status(400).json({error:"Recipient name is required (maximum 120 characters)."});
@@ -59,7 +59,7 @@ module.exports=async(req,res)=>{
       return res.status(200).json({recipient:saved&&saved[0]||null});
     }
     if(req.method==="DELETE"){
-      const phone=String(req.query&&req.query.phone||"").replace(/\D/g,"");
+      const phone=String(req.query&&req.query.phone||"").trim();
       if(!validPhone(phone)) return res.status(400).json({error:"Invalid phone number."});
       await supabase("recipients?phone=eq."+encodeURIComponent(phone),{method:"DELETE",prefer:"return=minimal"});
       return res.status(200).json({ok:true});

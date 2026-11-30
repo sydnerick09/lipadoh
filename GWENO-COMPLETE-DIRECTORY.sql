@@ -118,3 +118,27 @@ alter table public.pay_bills enable row level security;
 revoke all on public.recipients from anon, authenticated;
 revoke all on public.buy_goods from anon, authenticated;
 revoke all on public.pay_bills from anon, authenticated;
+
+
+-- Transaction/receipt records. These are directory-validated demo transaction records;
+-- they do not initiate or confirm an actual Safaricom M-PESA transfer.
+create table if not exists public.gweno_transactions (
+  id uuid primary key default gen_random_uuid(),
+  service text not null check (service in ('Send Money','Buy Goods','Paybill','Pochi la Biashara')),
+  identifier_label text not null,
+  identifier text not null,
+  account_number text,
+  recipient_name text not null,
+  amount numeric(14,2) not null check (amount > 0),
+  transaction_cost numeric(14,2) not null default 0 check (transaction_cost >= 0),
+  currency text not null default 'KES',
+  status text not null default 'demo' check (status in ('demo','pending','completed','failed')),
+  created_at timestamptz not null default now()
+);
+create index if not exists gweno_transactions_created_at_idx on public.gweno_transactions(created_at desc);
+create index if not exists gweno_transactions_identifier_idx on public.gweno_transactions(identifier);
+create index if not exists recipients_phone_idx on public.recipients(phone);
+create index if not exists buy_goods_till_idx on public.buy_goods(till_number);
+create index if not exists pay_bills_lookup_idx on public.pay_bills(paybill_number, account_number);
+alter table public.gweno_transactions enable row level security;
+revoke all on public.gweno_transactions from anon, authenticated;

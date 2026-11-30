@@ -23,6 +23,21 @@
   };
   const accountValue = () => accountInput ? accountInput.value.trim() : "";
 
+  // Keep the balance mask in sync with the home-screen eye toggle.
+  const balanceNodes = document.querySelectorAll(".balance");
+  function syncBalanceVisibility() {
+    const hidden = localStorage.getItem("gwenoBalancesHidden") === "1";
+    balanceNodes.forEach(node => {
+      node.classList.toggle("balance-hidden", hidden);
+      if (node.dataset.originalText === undefined) node.dataset.originalText = node.textContent;
+      node.textContent = hidden ? "Balance: Ksh ******  - Fuliza: ******" : node.dataset.originalText;
+    });
+  }
+  syncBalanceVisibility();
+  window.addEventListener("storage", event => {
+    if (event.key === "gwenoBalancesHidden") syncBalanceVisibility();
+  });
+
   function update() {
     const amount = Number(amountInput.value);
     const valid = validId(idInput.value.trim()) &&
@@ -30,6 +45,7 @@
       !!record && (flow !== "bill" || !!accountValue());
     continueButton.disabled = !valid;
     continueButton.style.opacity = valid ? "1" : ".55";
+    continueButton.classList.toggle("ready", valid);
   }
 
   async function lookup() {
@@ -78,13 +94,13 @@
   }
 
   idInput.addEventListener("input", () => {
-    idInput.value = idInput.value.replace(/\D/g, "").slice(0, flow === "send" ? 10 : 20);
+    
     scheduleLookup();
   });
   accountInput?.addEventListener("input", scheduleLookup);
   amountInput.addEventListener("input", update);
 
-  continueButton.addEventListener("click", () => {
+  continueButton.addEventListener("click", async () => {
     update();
     if (continueButton.disabled || !record) return;
     const service = flow === "send" ? "Send Money" : flow === "goods" ? "Buy Goods" : "Paybill";
@@ -100,8 +116,22 @@
       currency: "Ksh",
       createdAt: new Date().toISOString()
     };
-    sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
-    window.location.assign("/receipt.html");
+    continueButton.disabled = true;
+    try {
+      const saved = await fetch("/api/create-transaction", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await saved.json().catch(() => ({}));
+      if (!saved.ok) throw new Error(result.error || "Could not save transaction details.");
+      if (result.transactionId) payload.transactionId = result.transactionId;
+      sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
+      window.location.assign("/receipt.html");
+    } catch (error) {
+      setMessage(error.message || "Unable to continue. Please try again.", "#b3261e");
+      continueButton.disabled = false;
+      update();
+    }
   });
 
   document.querySelectorAll(".tab").forEach((tab, index) => {
@@ -110,6 +140,11 @@
       if (destinations[index]) window.location.assign(destinations[index]);
     });
   });
+  if (flow === "send") {
+    const tabs = document.querySelectorAll(".tabs button");
+    tabs[0]?.addEventListener("click", () => window.location.assign("/send-money"));
+    tabs[1]?.addEventListener("click", () => window.location.assign("/pochi"));
+  }
   document.querySelector(".back")?.addEventListener("click", () => {
     if (history.length > 1) history.back();
     else window.location.assign("/");

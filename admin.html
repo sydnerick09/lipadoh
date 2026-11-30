@@ -85,7 +85,7 @@ rows.addEventListener("click",async e=>{
 });
 form.addEventListener("submit",async e=>{
  e.preventDefault();message.className="";message.textContent="";
- const phone=document.getElementById("phone").value.replace(/\D/g,""),recipient_name=document.getElementById("recipientName").value.trim(),transaction_cost=Number(costInput.value);
+ const phone=document.getElementById("phone").value.trim(),recipient_name=document.getElementById("recipientName").value.trim(),transaction_cost=Number(costInput.value);
  if(!/^0[17]\d{8}$/.test(phone)){message.textContent="Enter a valid 10-digit Kenyan number starting with 07 or 01.";return;}
  if(!recipient_name){message.textContent="Enter the recipient name.";return;}
  if(!Number.isFinite(transaction_cost)||transaction_cost<0){message.textContent="Enter a valid transaction cost of zero or more.";return;}
