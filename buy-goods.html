@@ -50,13 +50,65 @@ input{font:inherit;border:0;outline:0;background:transparent;color:inherit;width
   <div class="do-more">Do More</div><div class="more-card"><div class="shield"><svg viewBox="0 0 40 44" fill="none"><path d="M4 5h32M7 7v25l13 8 13-8V7" stroke="#48a75b" stroke-width="2.6"/><path d="M12 15h16M12 22h16M12 29h12" stroke="#d85c72" stroke-width="2.2"/></svg></div></div>
 </main></div>
 <script>
-(function(){const canvas=document.getElementById('canvas');function fit(){const s=Math.min(innerWidth/691,innerHeight/1536);canvas.style.transform='scale('+s+')'}addEventListener('resize',fit,{passive:true});fit();
- const nav=document.querySelector('.tabs');let frame=null;const pages=['buy-goods.html','paybill.html','pochi.html'];
- function show(index,record=true){nav.querySelectorAll('.tab').forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-pressed',String(i===index))});if(!frame){frame=document.createElement('iframe');frame.title='M-PESA payment form';frame.setAttribute('loading','eager');frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:10';canvas.appendChild(frame);frame.addEventListener('load',()=>{try{const d=frame.contentDocument;d.querySelectorAll('.back,.page-title,.tabs').forEach(e=>e.style.display='none');d.querySelector('.canvas')?.setAttribute('aria-label','M-PESA payment form');}catch(e){}})}if(!frame.src.endsWith('/'+pages[index]))frame.src=pages[index];if(record)history.pushState({mpesaTab:index},'', '#'+pages[index]);}
- nav.querySelectorAll('.tab').forEach((b,i)=>b.addEventListener('click',()=>show(i)));window.addEventListener('popstate',e=>{const i=pages.indexOf((location.hash||'').slice(1));if(i>=0)show(i,false);else if(frame){frame.remove();frame=null;}});
- const back=document.querySelector('.back');if(back){back.style.cursor='pointer';back.addEventListener('click',()=>{if(history.state&&history.state.mpesaTab!==undefined)history.back();else location.href='index.html';});}
- show(0,false);
- document.querySelectorAll('.method').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.method').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false');x.querySelector('.check')?.remove()});btn.classList.add('selected');btn.setAttribute('aria-pressed','true');const tick=document.createElement('span');tick.className='check';btn.prepend(tick)}));
+(function(){
+  const embedded = new URLSearchParams(location.search).has('embed');
+  if (embedded) {
+    document.querySelectorAll('.back,.page-title,.tabs').forEach(el => el.style.display='none');
+    return;
+  }
+  const canvas=document.getElementById('canvas');
+  function fit(){const scale=Math.min(innerWidth/691,innerHeight/1536);canvas.style.transform='scale('+scale+')'}
+  addEventListener('resize',fit,{passive:true});fit();
+  const nav=document.querySelector('.tabs');
+  const pages=['buy-goods.html','paybill.html','pochi.html'];
+  let frame=null, active=0;
+  function ensureFrame(){
+    if(frame) return;
+    frame=document.createElement('iframe');
+    frame.title='M-PESA payment form';
+    frame.setAttribute('loading','eager');
+    frame.setAttribute('importance','high');
+    frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:10';
+    canvas.appendChild(frame);
+    frame.addEventListener('load',()=>{
+      try {
+        const d=frame.contentDocument;
+        d.querySelectorAll('.back,.page-title,.tabs,.payment-tabs,.page-header').forEach(el=>el.style.display='none');
+      } catch(e) {}
+    },{passive:true});
+  }
+  function show(index,record=true){
+    if(index<0||index>=pages.length)return;
+    active=index;
+    nav.querySelectorAll('.tab').forEach((button,i)=>{
+      button.classList.toggle('active',i===index);
+      button.setAttribute('aria-pressed',String(i===index));
+    });
+    ensureFrame();
+    const target=pages[index]+'?embed=1';
+    if(!frame.src.endsWith(target)) frame.src=target;
+    if(record) history.pushState({mpesaTab:index},'','#'+index);
+  }
+  nav.querySelectorAll('.tab').forEach((button,i)=>button.addEventListener('click',()=>show(i),{passive:true}));
+  addEventListener('popstate',()=>{
+    const hash=location.hash.slice(1);
+    if(hash!==''&&Number.isInteger(Number(hash)))show(Number(hash),false);
+    else if(frame){frame.remove();frame=null;}
+  });
+  const back=document.querySelector('.back');
+  if(back){
+    back.style.cursor='pointer';
+    back.setAttribute('role','button');back.setAttribute('tabindex','0');
+    const goBack=()=>{if(history.state&&history.state.mpesaTab!==undefined)history.back();else location.assign('index.html')};
+    back.addEventListener('click',goBack,{passive:true});
+    back.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goBack()}});
+  }
+  show(0,false);
+  document.querySelectorAll('.method').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.method').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false');x.querySelector('.check')?.remove()});
+    btn.classList.add('selected');btn.setAttribute('aria-pressed','true');
+    const tick=document.createElement('span');tick.className='check';btn.prepend(tick);
+  },{passive:true}));
 })();
 </script>
 <script src="/payment-flow.js"></script>
