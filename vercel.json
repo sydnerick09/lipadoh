@@ -37,10 +37,6 @@
     {
       "source": "/withdraw",
       "destination": "/withdraw.html"
-    },
-    {
-      "source": "/lipa",
-      "destination": "/lipa.html"
     }
   ]
-}\n
+}
