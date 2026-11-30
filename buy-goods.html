@@ -1,4 +1,4 @@
-Pay bill <!doctype html>
+ <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -12,7 +12,7 @@ body{display:flex;align-items:center;justify-content:center}.viewport{position:r
 /* The fixed canvas is proportionally fitted to the available Android viewport. */
 .back{position:absolute;left:47px;top:95px;width:18px;height:27px}.back:before{content:"";position:absolute;left:4px;top:4px;width:13px;height:13px;border-left:3px solid #333;border-bottom:3px solid #333;transform:rotate(45deg);border-radius:1px}
 .page-title{position:absolute;top:96px;left:0;width:100%;text-align:center;font-size:23px;font-weight:600;letter-spacing:-.3px}
-.tabs{position:absolute;left:25px;top:154px;width:641px;height:87px;border-radius:48px;background:#f6f6f6;display:flex;align-items:center;justify-content:space-around;padding:6px 7px}.tab{height:74px;flex:1;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#303235;white-space:nowrap}.tab.active{background:var(--green);color:#fff;border-radius:42px}
+.tabs{position:absolute;left:25px;top:154px;width:641px;height:87px;border-radius:48px;background:#f6f6f6;display:flex;align-items:center;justify-content:space-around;padding:6px 7px;z-index:20}.tab{height:74px;flex:1;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#303235;white-space:nowrap;border:0;background:transparent;padding:0;cursor:pointer;min-width:0}.tab.active{background:var(--green);color:#fff;border-radius:42px}.tab.active{background:var(--green);color:#fff;border-radius:42px}
 .fav-title{position:absolute;left:25px;top:269px;font-size:23px;font-weight:700}.view-all{position:absolute;right:27px;top:273px;font-size:19px;color:#55a866;font-weight:600}
 .favs{position:absolute;left:24px;top:321px;width:642px;height:117px;display:flex;justify-content:space-around}.fav{width:120px;text-align:center;font-size:18px;line-height:25px;color:#4d5052}.bubble{width:57px;height:57px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:600}.add{background:#f7f7f7;color:#45b65c;font-size:40px;font-weight:300}.blue{background:#eef9fc;color:#2478c9}.blue2{background:#eef8fc;color:#2478c9}.green{background:#effaf2;color:#248d47}.purple{background:#f7f1ff;color:#7651c6}.fav-name{min-height:25px}
 .field-label{position:absolute;left:25px;font-size:20px;color:#4b4e50}.pay-label{top:478px}.account-label{top:652px}.amount-label{top:825px}
@@ -26,7 +26,7 @@ input{font:inherit;border:0;outline:0;background:transparent;color:inherit;width
 <body data-flow="goods">
 <div class="viewport" id="viewport"><main class="canvas" id="canvas" aria-label="Lipa na M-PESA Paybill">
   <div class="back" aria-label="Back"></div><div class="page-title">Buy Goods</div>
-  <nav class="tabs" aria-label="Payment type"><div class="tab active">Buy Goods</div><div class="tab">Paybill</div><div class="tab">Pochi la Bias...</div></nav>
+  <nav class="tabs" aria-label="Payment type"><button class="tab active" type="button" data-page="buy-goods.html">Buy Goods</button><button class="tab" type="button" data-page="paybill.html">Paybill</button><button class="tab" type="button" data-page="pochi.html">Pochi la Biashara</button></nav>
   <div class="fav-title">Favourites</div><div class="view-all">View All</div>
   <div class="favs">
     <div class="fav"><div class="bubble add">+</div><div class="fav-name">Add</div></div>
@@ -51,6 +51,11 @@ input{font:inherit;border:0;outline:0;background:transparent;color:inherit;width
 </main></div>
 <script>
 (function(){const canvas=document.getElementById('canvas');function fit(){const s=Math.min(innerWidth/691,innerHeight/1536);canvas.style.transform='scale('+s+')'}addEventListener('resize',fit,{passive:true});fit();
+ const nav=document.querySelector('.tabs');let frame=null;const pages=['buy-goods.html','paybill.html','pochi.html'];
+ function show(index,record=true){nav.querySelectorAll('.tab').forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-pressed',String(i===index))});if(!frame){frame=document.createElement('iframe');frame.title='M-PESA payment form';frame.setAttribute('loading','eager');frame.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:10';canvas.appendChild(frame);frame.addEventListener('load',()=>{try{const d=frame.contentDocument;d.querySelectorAll('.back,.page-title,.tabs').forEach(e=>e.style.display='none');d.querySelector('.canvas')?.setAttribute('aria-label','M-PESA payment form');}catch(e){}})}if(!frame.src.endsWith('/'+pages[index]))frame.src=pages[index];if(record)history.pushState({mpesaTab:index},'', '#'+pages[index]);}
+ nav.querySelectorAll('.tab').forEach((b,i)=>b.addEventListener('click',()=>show(i)));window.addEventListener('popstate',e=>{const i=pages.indexOf((location.hash||'').slice(1));if(i>=0)show(i,false);else if(frame){frame.remove();frame=null;}});
+ const back=document.querySelector('.back');if(back){back.style.cursor='pointer';back.addEventListener('click',()=>{if(history.state&&history.state.mpesaTab!==undefined)history.back();else location.href='index.html';});}
+ show(0,false);
  document.querySelectorAll('.method').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.method').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false');x.querySelector('.check')?.remove()});btn.classList.add('selected');btn.setAttribute('aria-pressed','true');const tick=document.createElement('span');tick.className='check';btn.prepend(tick)}));
 })();
 </script>
