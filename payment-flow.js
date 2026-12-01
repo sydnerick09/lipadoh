@@ -89,7 +89,7 @@
     clearTimeout(timer);
     setMessage("");
     if (validId(idInput.value.trim()) && (flow !== "bill" || accountValue())) {
-      timer = setTimeout(lookup, 250);
+      timer = setTimeout(lookup, 90);
     }
   }
 
@@ -126,7 +126,7 @@
       if (!saved.ok) throw new Error(result.error || "Could not save transaction details.");
       if (result.transactionId) payload.transactionId = result.transactionId;
       sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
-      window.location.assign("/receipt.html");
+      window.location.replace("/receipt.html");
     } catch (error) {
       setMessage(error.message || "Unable to continue. Please try again.", "#b3261e");
       continueButton.disabled = false;
@@ -136,13 +136,13 @@
 
   document.querySelectorAll(".tab").forEach((tab, index) => {
     tab.addEventListener("click", () => {
-      const destinations = ["/buy-goods", "/paybill", "/pochi"];
+      const destinations = ["/buy-goods.html", "/paybill.html", "/pochi.html"];
       if (destinations[index]) window.location.assign(destinations[index]);
     });
   });
   if (flow === "send") {
     const tabs = document.querySelectorAll(".tabs button");
-    tabs[0]?.addEventListener("click", () => window.location.assign("/send-money"));
+    tabs[0]?.addEventListener("click", () => window.location.assign("/send-money.html"));
     tabs[1]?.addEventListener("click", () => window.location.assign("/pochi"));
   }
   document.querySelector(".back")?.addEventListener("click", () => {

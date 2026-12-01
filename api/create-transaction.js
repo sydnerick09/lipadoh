@@ -17,9 +17,9 @@ module.exports = async (req,res) => {
     const b=req.body||{}, service=String(b.service||""), id=String(b.identifier||"").trim();
     const account=String(b.account||"").trim(), amount=Number(b.amount);
     const map={
-      "Send Money":{table:"recipients",field:"phone",name:"recipient_name",valid:/^0[17]\\d{8}$/},
-      "Buy Goods":{table:"buy_goods",field:"till_number",name:"business_name",valid:/^\\d{5,20}$/},
-      "Paybill":{table:"pay_bills",field:"paybill_number",name:"business_name",valid:/^\\d{5,20}$/}
+      "Send Money":{table:"recipients",field:"phone",name:"recipient_name",valid:/^0[17]\d{8}$/},
+      "Buy Goods":{table:"buy_goods",field:"till_number",name:"business_name",valid:/^\d{5,20}$/},
+      "Paybill":{table:"pay_bills",field:"paybill_number",name:"business_name",valid:/^\d{5,20}$/}
     };
     const cfg=map[service];
     if(!cfg || !cfg.valid.test(id) || !Number.isFinite(amount) || amount<=0) return res.status(400).json({error:"Invalid transaction details."});

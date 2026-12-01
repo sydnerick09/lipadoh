@@ -12,3 +12,14 @@ alter table public.recipients add column if not exists transaction_cost numeric(
 alter table public.pay_bills add column if not exists account_number text not null default '';
 alter table public.pay_bills drop constraint if exists pay_bills_paybill_number_key;
 create unique index if not exists pay_bills_number_account_unique on public.pay_bills(paybill_number, account_number);
+
+
+-- Ensure the directory schema matches the app's exact lookup keys and admin upserts.
+alter table public.buy_goods add column if not exists business_name text;
+alter table public.buy_goods add column if not exists transaction_cost numeric(12,2) not null default 0;
+alter table public.pay_bills add column if not exists business_name text;
+alter table public.pay_bills add column if not exists account_number text not null default '';
+alter table public.pay_bills add column if not exists transaction_cost numeric(12,2) not null default 0;
+create unique index if not exists buy_goods_till_number_unique_idx on public.buy_goods(till_number);
+create unique index if not exists pay_bills_number_account_unique on public.pay_bills(paybill_number, account_number);
+-- The lookup endpoint uses these columns and the API performs the exact-number/account match.
