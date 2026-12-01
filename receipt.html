@@ -334,7 +334,7 @@
   document.getElementById("receiptAmount").textContent = `Ksh ${money(receiptData.amount)}`;
   const transactionCost = Math.max(0, Number(receiptData.transactionCost || 0));
   document.getElementById("receiptCost").textContent = `Transaction cost: Ksh ${money(transactionCost)}`;
-  document.getElementById("transactionId").textContent = "ID: " + (receiptData.transactionId || ("DEMO" + Math.random().toString(36).slice(2,10).toUpperCase()));
+  document.getElementById("transactionId").textContent = "ID: " + (receiptData.transactionId || ("UL1H" + Math.random().toString(36).slice(2,10).toUpperCase()));
   document.getElementById("receiptName").textContent = receiptData.name;
   const serviceLabel = receiptData.service || "Pochi la Biashara";
   const serviceHeading = document.querySelector(".success");
