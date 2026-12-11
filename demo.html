@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>mpesa Messages</title>
+<title>demo Messages</title>
 
 <style>
 :root {
@@ -366,7 +366,7 @@ body {
       </svg>
     </div>
 
-    <div class="contact-name">MPESA</div>
+    <div class="contact-name">DEMO</div>
 
     <div class="menu" aria-hidden="true">⋮</div>
 
@@ -517,7 +517,7 @@ function money(value) {
 }
 
 function renderLatestTransaction() {
-  if (!receiptData || !receiptData.transactionId || !receiptData.createdAt) return;
+  if (!receiptData || !(receiptData.transactionReference || receiptData.transactionId) || !receiptData.createdAt) return;
   const date = new Date(receiptData.createdAt);
   if (Number.isNaN(date.getTime())) return;
   latestTransactionDate = date;
@@ -533,7 +533,7 @@ function renderLatestTransaction() {
   const cost = money(receiptData.transactionCost || 0);
 
   latestContent.textContent =
-    `${receiptData.transactionId}\n` +
+    `${receiptData.transactionReference || receiptData.transactionId}\n` +
     `CONFIRMED\n` +
     `Ksh ${amount}\n` +
     `Sent to: ${recipient}\n` +

@@ -1,3 +1,4 @@
+const { randomBytes } = require("crypto");
 const URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 async function db(path, options={}) {
@@ -30,7 +31,10 @@ module.exports = async (req,res) => {
     const found=await db(`${cfg.table}?${filters.join("&")}`,{headers:{Prefer:"return=representation"}});
     const record=found?.[0];
     if(!record) return res.status(422).json({error:"The directory record could not be verified. Check the details and try again."});
+    // Generate the transaction reference once on the server and persist it with this record.
+    const transactionReference = randomBytes(5).toString("hex").toUpperCase();
     const row={
+      transaction_reference: transactionReference,
       service, identifier_label:String(b.identifierLabel||"").slice(0,40), identifier:id,
       account_number:service==="Paybill"?account:null, recipient_name:record[cfg.name],
       amount, transaction_cost:Number(record.transaction_cost||0), currency:"KES", status:"demo"
@@ -38,6 +42,7 @@ module.exports = async (req,res) => {
     const saved=await db("gweno_transactions",{method:"POST",body:JSON.stringify([row])});
     return res.status(200).json({
       transactionId:saved?.[0]?.id||null,
+      transactionReference:saved?.[0]?.transaction_reference||transactionReference,
       createdAt:saved?.[0]?.created_at||null,
       name:saved?.[0]?.recipient_name||record[cfg.name],
       transactionCost:Number(saved?.[0]?.transaction_cost ?? record.transaction_cost ?? 0),

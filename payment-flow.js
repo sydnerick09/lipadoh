@@ -125,6 +125,7 @@
       const result = await saved.json().catch(() => ({}));
       if (!saved.ok) throw new Error(result.error || "Could not save transaction details.");
       if (result.transactionId) payload.transactionId = result.transactionId;
+      if (result.transactionReference) payload.transactionReference = result.transactionReference;
       if (result.createdAt) payload.createdAt = result.createdAt;
       if (result.name) payload.name = result.name;
       if (result.transactionCost !== undefined) payload.transactionCost = Number(result.transactionCost);
