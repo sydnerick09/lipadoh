@@ -7,9 +7,9 @@
 
 <style>
 :root {
-  --screen: #101509;
-  --header: #1d241b;
-  --bubble: #20251e;
+  --screen: #080a0d;
+  --header: #101318;
+  --bubble: #1b2027;
   --text: #e6e9e2;
   --yellow: #ffca28;
   --blue: #8ab4f8;
@@ -30,33 +30,38 @@
 html, body {
   margin: 0;
   width: 100%;
+  min-width: 0;
   height: 100%;
-  background: #090d08;
+  min-height: 100%;
+  background: #080a0d;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
   font-family: Roboto, Arial, sans-serif;
   color: var(--text);
   display: flex;
-  justify-content: center;
+  justify-content: stretch;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .phone {
   --vertical-zoom: 1;
 
   width: 100%;
-  max-width: 430px;
-  height: calc(100dvh / var(--vertical-zoom));
-  min-height: 0;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
 
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--screen);
 
-  transform: scaleY(var(--vertical-zoom));
-  transform-origin: top center;
   touch-action: pan-y;
 }
 
@@ -69,7 +74,7 @@ body {
   display: flex;
   align-items: center;
   gap: 15px;
-  padding: 0 18px;
+  padding: max(0px, env(safe-area-inset-top)) 18px 0;
 
   background: var(--header);
   border-bottom: 1px solid #ffffff0b;
@@ -87,16 +92,13 @@ body {
   width: 27px;
 }
 
-/* Profile icon matched to the supplied screenshot */
-
+/* Keep the original yellow M-PESA profile icon visible. */
 .avatar {
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
-
   border-radius: 50%;
   background: #ffca28;
-
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -294,19 +296,22 @@ body {
 
 /* SMALL SCREENS */
 
-@media(max-width: 360px) {
+@media(max-width: 390px) {
   :root {
     --bubble-font: 16px;
+    --header-h: 68px;
   }
 
   .topbar {
-    gap: 13px;
+    gap: 12px;
+    padding-left: 14px;
+    padding-right: 14px;
   }
 
   .avatar {
-    width: 39px;
-    height: 39px;
-    flex-basis: 39px;
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
   }
 
   .avatar svg {
@@ -315,7 +320,7 @@ body {
   }
 
   .contact-name {
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .notice {
@@ -325,20 +330,38 @@ body {
   }
 }
 
-@media(min-width: 431px) {
-  body {
-    padding: 16px 0;
-  }
-
-  .phone {
-    height: calc((100dvh - 32px) / var(--vertical-zoom));
-    border-radius: 22px;
-  }
+@media (min-width: 431px) {
+  .phone { width: 100%; max-width: none; }
 }
+
+/* Names and transaction details can wrap without clipping the bubble. */
+.message-group, .message, .message p { min-width: 0; }
+.message-group { width: min(88%, 430px); }
+.message-group .message { height: auto; overflow: visible; overflow-wrap: anywhere; }
+.message p { white-space: normal; overflow-wrap: anywhere; }
+
+.demo-watermark {
+  position: fixed;
+  z-index: 20;
+  top: max(8px, env(safe-area-inset-top));
+  right: 10px;
+  padding: 5px 9px;
+  border: 1px solid #ffca28;
+  border-radius: 5px;
+  background: #17130a;
+  color: #ffda70;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .8px;
+  pointer-events: none;
+}
+
 </style>
 </head>
 
 <body>
+
+<div class="demo-watermark">DEMO • NOT VALID PAYMENT</div>
 
 <main class="phone">
 
@@ -356,13 +379,11 @@ body {
       </svg>
     </div>
 
+    <!-- Original M-PESA profile avatar retained -->
     <div class="avatar" aria-label="M-PESA profile">
       <svg viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="15" r="7.5" fill="#171b12"/>
-        <path
-          d="M10 39c0-8.2 5.8-13 14-13s14 4.8 14 13"
-          fill="#171b12"
-        />
+        <path d="M10 39c0-8.2 5.8-13 14-13s14 4.8 14 13" fill="#171b12"/>
       </svg>
     </div>
 
@@ -397,12 +418,8 @@ body {
     <div class="message-group">
 
       <article class="message message-two">
-        <p>
-          ULBHS5NWWX Confirmed. Ksh30.00 sent to Mwenga munyoki on
-          11/12/26 at 7:25 AM. New M-PESA balance is Ksh1,841.01.
-          Transaction cost, Ksh0.00. Amount you can transact within
-          the day is 499,827.00. See all your balances now
-          <a href="#">https://saf.cx/kWQpy</a>
+        <p id="last-transaction-content">
+          Transaction details will appear here when a demo transaction is available.
         </p>
       </article>
 
@@ -420,11 +437,6 @@ body {
       • <a href="#">Safaricom</a>
     </div>
 
-    <!-- Latest transaction message is populated from the receipt transaction record. -->
-    <div class="message-time second" id="latest-message-time" aria-live="polite"></div>
-    <article class="message message-two" id="latest-transaction-message" hidden>
-      <p id="latest-transaction-content"></p>
-    </article>
 
   </section>
 
@@ -483,136 +495,75 @@ messages.forEach((item, index) => {
 });
 
 
-/* TIMESTAMP DISPLAY */
+/* Render the current transaction into the existing final message only. */
 function formatMessageTime(date) {
-  const now = new Date();
-  const difference = Math.max(0, now.getTime() - date.getTime());
+  const difference = Math.max(0, Date.now() - date.getTime());
   const minutes = Math.floor(difference / 60000);
   const hours = Math.floor(difference / 3600000);
   const days = Math.floor(difference / 86400000);
-
   if (difference < 60000) return "Now";
-  if (minutes < 60) return minutes + (minutes === 1 ? " min ago" : " mins ago");
-  if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago");
-  return days + (days === 1 ? " day ago" : " days ago");
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? "min" : "mins"} ago`;
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  return `${days} ${days === 1 ? "day" : "days"} ago`;
 }
 
-/* Keep the original sample-message timestamps intact; the latest transaction
-   uses the timestamp saved with the same record shown on receipt.html. */
 const receiptData = (() => {
   try { return JSON.parse(sessionStorage.getItem("demoReceipt") || "null"); }
   catch (_) { return null; }
 })();
 
-const latestMessage = document.getElementById("latest-transaction-message");
-const latestContent = document.getElementById("latest-transaction-content");
-const latestTime = document.getElementById("latest-message-time");
-let latestTransactionDate = null;
+const lastTransactionContent = document.getElementById("last-transaction-content");
+const lastMessageTime = document.getElementById("second-time");
+let transactionDate = null;
 
-function money(value) {
-  return Number(value).toLocaleString("en-KE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
+function formatMoney(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) ? amount.toLocaleString("en-KE", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  }) : "0.00";
 }
 
-function renderLatestTransaction() {
+function formatOrdinalDate(date) {
+  const day = date.getDate();
+  const suffix = day % 10 === 1 && day !== 11 ? "st" :
+    day % 10 === 2 && day !== 12 ? "nd" :
+    day % 10 === 3 && day !== 13 ? "rd" : "th";
+  return `${day}${suffix} ${date.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`;
+}
+
+function renderLastTransaction() {
   if (!receiptData || !(receiptData.transactionReference || receiptData.transactionId) || !receiptData.createdAt) return;
   const date = new Date(receiptData.createdAt);
   if (Number.isNaN(date.getTime())) return;
-  latestTransactionDate = date;
+  transactionDate = date;
 
-  const transactionDate = date.toLocaleDateString("en-GB", {
-    day: "2-digit", month: "2-digit", year: "2-digit"
-  });
-  const transactionTime = date.toLocaleTimeString(undefined, {
-    hour: "numeric", minute: "2-digit", hour12: true
-  });
-  const recipient = String(receiptData.name || "").trim();
-  const amount = money(receiptData.amount);
-  const cost = money(receiptData.transactionCost || 0);
+  const reference = String(receiptData.transactionReference || receiptData.transactionId);
+  const recipient = String(receiptData.name || receiptData.recipientName || "").trim();
+  const amount = formatMoney(receiptData.amount);
+  const balance = formatMoney(receiptData.newMpesaBalance ?? receiptData.balance ?? 49000);
+  const cost = formatMoney(receiptData.transactionCost ?? 0);
+  const transferable = receiptData.amountYouCanTransact ?? receiptData.amountYouCanTransfer ?? "499,827.00";
+  const transactionTime = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hour12: true });
 
-  latestContent.textContent =
-    `${receiptData.transactionReference || receiptData.transactionId}\n` +
-    `CONFIRMED\n` +
-    `Ksh ${amount}\n` +
-    `Sent to: ${recipient}\n` +
-    `${transactionDate}\n` +
-    `${transactionTime}\n` +
-    `New M-PESA balance: Ksh 49,000.00\n` +
-    `Transaction cost: Ksh ${cost}\n` +
-    `Amount you can transact within the day is 499,827.00.`;
-  latestContent.style.whiteSpace = "pre-line";
-  latestMessage.hidden = false;
-  latestTime.textContent = formatMessageTime(latestTransactionDate);
+  lastTransactionContent.textContent =
+    `${reference}\nCONFIRMED\nKsh ${amount}\nSent to: ${recipient}\n${formatOrdinalDate(date)}\n${transactionTime}\n` +
+    `New M-PESA balance: Ksh ${balance}\nTransaction cost: Ksh ${cost}\n` +
+    `Amount you can transact within the day is ${transferable}.`;
+  lastTransactionContent.style.whiteSpace = "pre-line";
+  lastMessageTime.textContent = formatMessageTime(transactionDate);
 }
 
-renderLatestTransaction();
-const latestTimeTimer = window.setInterval(() => {
-  if (latestTransactionDate) latestTime.textContent = formatMessageTime(latestTransactionDate);
+renderLastTransaction();
+const transactionTimeTimer = window.setInterval(() => {
+  if (transactionDate) lastMessageTime.textContent = formatMessageTime(transactionDate);
 }, 15000);
+window.addEventListener("pagehide", () => window.clearInterval(transactionTimeTimer), { once: true });
 
-/* Original sample timestamps are retained as static examples. */
-const secondMessageDate = new Date();
-const firstMessageDate = new Date(secondMessageDate.getTime() - 30 * 60 * 1000);
-document.getElementById("first-time").textContent = formatMessageTime(firstMessageDate);
-document.getElementById("second-time").textContent = formatMessageTime(secondMessageDate);
+/* Keep the original sample's first timestamp as a static conversation separator. */
+const sampleDate = new Date();
+const firstSampleDate = new Date(sampleDate.getTime() - 30 * 60 * 1000);
+document.getElementById("first-time").textContent = formatMessageTime(firstSampleDate);
 
-/* VERTICAL-ONLY PINCH ZOOM */
-
-(() => {
-
-  const phone = document.querySelector(".phone");
-
-  let startDistance = 0;
-  let startZoom = 1;
-  let zoom = 1;
-
-  const verticalDistance = touches =>
-    Math.abs(touches[0].clientY - touches[1].clientY);
-
-  phone.addEventListener("touchstart", event => {
-
-    if (event.touches.length !== 2) return;
-
-    startDistance = verticalDistance(event.touches);
-    startZoom = zoom;
-
-  }, { passive: true });
-
-
-  phone.addEventListener("touchmove", event => {
-
-    if (event.touches.length !== 2 || !startDistance) return;
-
-    event.preventDefault();
-
-    const currentDistance = verticalDistance(event.touches);
-
-    zoom = Math.min(
-      1.65,
-      Math.max(
-        0.8,
-        startZoom * currentDistance / startDistance
-      )
-    );
-
-    phone.style.setProperty(
-      "--vertical-zoom",
-      zoom.toFixed(3)
-    );
-
-  }, { passive: false });
-
-
-  const resetGesture = () => {
-    startDistance = 0;
-  };
-
-  phone.addEventListener("touchend", resetGesture, { passive: true });
-  phone.addEventListener("touchcancel", resetGesture, { passive: true });
-
-})();
 
 </script>
 
