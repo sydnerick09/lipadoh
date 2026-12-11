@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>mpesa Messages</title>
+
+<style>
+:root {
+  --screen: #101509;
+  --header: #1d241b;
+  --bubble: #20251e;
+  --text: #e6e9e2;
+  --yellow: #ffca28;
+  --blue: #8ab4f8;
+
+  --header-h: 76px;
+  --bubble-font: 18px;
+  --bubble-line: 1.49;
+
+  --first-width: 72.5%;
+  --second-width: 61.5%;
+  --sticker-width: 61.5%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #090d08;
+  overflow: hidden;
+}
+
+body {
+  font-family: Roboto, Arial, sans-serif;
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+}
+
+.phone {
+  --vertical-zoom: 1;
+
+  width: 100%;
+  max-width: 430px;
+  height: calc(100dvh / var(--vertical-zoom));
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--screen);
+
+  transform: scaleY(var(--vertical-zoom));
+  transform-origin: top center;
+  touch-action: pan-y;
+}
+
+/* HEADER */
+
+.topbar {
+  height: var(--header-h);
+  flex: 0 0 var(--header-h);
+
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 0 18px;
+
+  background: var(--header);
+  border-bottom: 1px solid #ffffff0b;
+  z-index: 2;
+}
+
+.back {
+  width: 25px;
+  flex: 0 0 25px;
+  color: #e1e5dd;
+}
+
+.back svg {
+  display: block;
+  width: 27px;
+}
+
+/* Profile icon matched to the supplied screenshot */
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+
+  border-radius: 50%;
+  background: #ffca28;
+
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.avatar svg {
+  width: 29px;
+  height: 29px;
+  display: block;
+}
+
+.contact-name {
+  font-size: 22px;
+  font-weight: 600;
+  color: #e0e4dc;
+  letter-spacing: -.35px;
+  line-height: 1;
+}
+
+.menu {
+  margin-left: auto;
+  width: 24px;
+  text-align: center;
+  color: #d9ded5;
+  font-size: 28px;
+  line-height: 1;
+  position: relative;
+}
+
+.menu:after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #efb1b9;
+}
+
+/* MESSAGE AREA */
+
+.messages {
+  flex: 1;
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+
+  padding: 5px 12px 14px;
+
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.messages::-webkit-scrollbar {
+  display: none;
+}
+
+.message-time {
+  display: block;
+  width: var(--first-width);
+
+  margin: 9px 0 5px;
+
+  text-align: center;
+  color: #9ba397;
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: .1px;
+}
+
+.message-time.second {
+  width: var(--second-width);
+}
+
+.message {
+  display: block;
+
+  width: 68%;
+  max-width: 100%;
+
+  margin: 0 0 3px;
+  padding: 13px 17px 13px 20px;
+
+  border-radius: 0 27px 27px 6px;
+
+  background: var(--bubble);
+  color: var(--text);
+
+  font-size: var(--bubble-font);
+  line-height: var(--bubble-line);
+  letter-spacing: -.25px;
+
+  overflow-wrap: anywhere;
+}
+
+.message p {
+  margin: 0;
+}
+
+.message a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.message-one {
+  width: var(--first-width);
+}
+
+.message-two {
+  width: var(--second-width);
+}
+
+.message.wide {
+  width: var(--first-width);
+}
+
+.message.narrow {
+  width: var(--second-width);
+}
+
+/* LAST MESSAGE AND STICKER ARE ONE GROUP */
+
+.message-group {
+  width: var(--second-width);
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.message-group .message {
+  width: 100%;
+  margin: 0;
+  border-radius: 0 27px 0 6px;
+}
+
+.sticker-attachment {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  line-height: 0;
+  border-radius: 0 0 27px 6px;
+}
+
+.custom-sticker {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+.source {
+  margin: 7px 0 12px 25px;
+  color: var(--blue);
+  font-size: 12px;
+}
+
+.source a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+/* BOTTOM NOTICE */
+
+.notice {
+  flex: 0 0 auto;
+  min-height: 105px;
+
+  padding: 23px 28px 18px;
+
+  border-radius: 34px 34px 0 0;
+  background: var(--bubble);
+  color: #d9ded6;
+
+  font-size: 16px;
+  line-height: 1.55;
+
+  box-shadow: 0 -5px 18px #0002;
+  z-index: 2;
+}
+
+.notice a {
+  color: #a9c99d;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* SMALL SCREENS */
+
+@media(max-width: 360px) {
+  :root {
+    --bubble-font: 16px;
+  }
+
+  .topbar {
+    gap: 13px;
+  }
+
+  .avatar {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+  }
+
+  .avatar svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .contact-name {
+    font-size: 21px;
+  }
+
+  .notice {
+    font-size: 15px;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+}
+
+@media(min-width: 431px) {
+  body {
+    padding: 16px 0;
+  }
+
+  .phone {
+    height: calc((100dvh - 32px) / var(--vertical-zoom));
+    border-radius: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="phone">
+
+  <header class="topbar">
+
+    <div class="back" aria-label="Back">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path
+          d="M19.5 5.5L9 16l10.5 10.5M9.5 16H28"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+
+    <div class="avatar" aria-label="M-PESA profile">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="15" r="7.5" fill="#171b12"/>
+        <path
+          d="M10 39c0-8.2 5.8-13 14-13s14 4.8 14 13"
+          fill="#171b12"
+        />
+      </svg>
+    </div>
+
+    <div class="contact-name">MPESA</div>
+
+    <div class="menu" aria-hidden="true">⋮</div>
+
+  </header>
+
+  <section class="messages" aria-label="Message history">
+
+    <div id="extra-messages"></div>
+
+    <!-- FIRST MESSAGE -->
+
+    <div class="message-time" id="first-time"></div>
+
+    <article class="message message-one">
+      <p>
+        ULBHS5O3MQ Confirmed. Ksh5.00 sent to ZIIDI on 11/12/26 at 6:49 AM
+        New M-PESA balance is Ksh1,961.01. Transaction cost, Ksh0.00.
+        Amount you can transact within the day is 499,947.00.
+        See all your balances now
+        <a href="#">https://saf.cx/kWQpy</a>.
+      </p>
+    </article>
+
+    <!-- SECOND MESSAGE AND STICKER -->
+
+    <div class="message-time second" id="second-time"></div>
+
+    <div class="message-group">
+
+      <article class="message message-two">
+        <p>
+          ULBHS5NWWX Confirmed. Ksh30.00 sent to Mwenga munyoki on
+          11/12/26 at 7:25 AM. New M-PESA balance is Ksh1,841.01.
+          Transaction cost, Ksh0.00. Amount you can transact within
+          the day is 499,827.00. See all your balances now
+          <a href="#">https://saf.cx/kWQpy</a>
+        </p>
+      </article>
+
+      <div class="sticker-attachment">
+        <img
+          src="mpesa-sticker.png"
+          alt="M-PESA sticker"
+          class="custom-sticker"
+        >
+      </div>
+
+    </div>
+
+    <div class="source">
+      • <a href="#">Safaricom</a>
+    </div>
+
+    <!-- Latest transaction message is populated from the receipt transaction record. -->
+    <div class="message-time second" id="latest-message-time" aria-live="polite"></div>
+    <article class="message message-two" id="latest-transaction-message" hidden>
+      <p id="latest-transaction-content"></p>
+    </article>
+
+  </section>
+
+  <footer class="notice">
+    Sender can't accept replies. Contact them directly.
+    <a href="#">Learn more</a>
+  </footer>
+
+</main>
+
+<script>
+
+/* OPTIONAL EXTRA MESSAGES
+   Add message text inside the array.
+*/
+
+const messages = [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+];
+
+const extraMessages = document.getElementById("extra-messages");
+
+messages.forEach((item, index) => {
+
+  const text = String(item || "").trim();
+
+  if (!text) return;
+
+  const group = document.createElement("div");
+
+  const timestamp = document.createElement("div");
+  timestamp.className = "message-time";
+  timestamp.dataset.messageTime = "true";
+
+  const bubble = document.createElement("article");
+  bubble.className = "message " + (
+    index % 2 === 0 ? "wide" : "narrow"
+  );
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = text;
+
+  bubble.appendChild(paragraph);
+
+  group.appendChild(timestamp);
+  group.appendChild(bubble);
+
+  extraMessages.appendChild(group);
+
+});
+
+
+/* TIMESTAMP DISPLAY */
+function formatMessageTime(date) {
+  const now = new Date();
+  const difference = Math.max(0, now.getTime() - date.getTime());
+  const minutes = Math.floor(difference / 60000);
+  const hours = Math.floor(difference / 3600000);
+  const days = Math.floor(difference / 86400000);
+
+  if (difference < 60000) return "Now";
+  if (minutes < 60) return minutes + (minutes === 1 ? " min ago" : " mins ago");
+  if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago");
+  return days + (days === 1 ? " day ago" : " days ago");
+}
+
+/* Keep the original sample-message timestamps intact; the latest transaction
+   uses the timestamp saved with the same record shown on receipt.html. */
+const receiptData = (() => {
+  try { return JSON.parse(sessionStorage.getItem("demoReceipt") || "null"); }
+  catch (_) { return null; }
+})();
+
+const latestMessage = document.getElementById("latest-transaction-message");
+const latestContent = document.getElementById("latest-transaction-content");
+const latestTime = document.getElementById("latest-message-time");
+let latestTransactionDate = null;
+
+function money(value) {
+  return Number(value).toLocaleString("en-KE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function renderLatestTransaction() {
+  if (!receiptData || !receiptData.transactionId || !receiptData.createdAt) return;
+  const date = new Date(receiptData.createdAt);
+  if (Number.isNaN(date.getTime())) return;
+  latestTransactionDate = date;
+
+  const transactionDate = date.toLocaleDateString("en-GB", {
+    day: "2-digit", month: "2-digit", year: "2-digit"
+  });
+  const transactionTime = date.toLocaleTimeString(undefined, {
+    hour: "numeric", minute: "2-digit", hour12: true
+  });
+  const recipient = String(receiptData.name || "").trim();
+  const amount = money(receiptData.amount);
+  const cost = money(receiptData.transactionCost || 0);
+
+  latestContent.textContent =
+    `${receiptData.transactionId}\n` +
+    `CONFIRMED\n` +
+    `Ksh ${amount}\n` +
+    `Sent to: ${recipient}\n` +
+    `${transactionDate}\n` +
+    `${transactionTime}\n` +
+    `New M-PESA balance: Ksh 49,000.00\n` +
+    `Transaction cost: Ksh ${cost}\n` +
+    `Amount you can transact within the day is 499,827.00.`;
+  latestContent.style.whiteSpace = "pre-line";
+  latestMessage.hidden = false;
+  latestTime.textContent = formatMessageTime(latestTransactionDate);
+}
+
+renderLatestTransaction();
+const latestTimeTimer = window.setInterval(() => {
+  if (latestTransactionDate) latestTime.textContent = formatMessageTime(latestTransactionDate);
+}, 15000);
+
+/* Original sample timestamps are retained as static examples. */
+const secondMessageDate = new Date();
+const firstMessageDate = new Date(secondMessageDate.getTime() - 30 * 60 * 1000);
+document.getElementById("first-time").textContent = formatMessageTime(firstMessageDate);
+document.getElementById("second-time").textContent = formatMessageTime(secondMessageDate);
+
+/* VERTICAL-ONLY PINCH ZOOM */
+
+(() => {
+
+  const phone = document.querySelector(".phone");
+
+  let startDistance = 0;
+  let startZoom = 1;
+  let zoom = 1;
+
+  const verticalDistance = touches =>
+    Math.abs(touches[0].clientY - touches[1].clientY);
+
+  phone.addEventListener("touchstart", event => {
+
+    if (event.touches.length !== 2) return;
+
+    startDistance = verticalDistance(event.touches);
+    startZoom = zoom;
+
+  }, { passive: true });
+
+
+  phone.addEventListener("touchmove", event => {
+
+    if (event.touches.length !== 2 || !startDistance) return;
+
+    event.preventDefault();
+
+    const currentDistance = verticalDistance(event.touches);
+
+    zoom = Math.min(
+      1.65,
+      Math.max(
+        0.8,
+        startZoom * currentDistance / startDistance
+      )
+    );
+
+    phone.style.setProperty(
+      "--vertical-zoom",
+      zoom.toFixed(3)
+    );
+
+  }, { passive: false });
+
+
+  const resetGesture = () => {
+    startDistance = 0;
+  };
+
+  phone.addEventListener("touchend", resetGesture, { passive: true });
+  phone.addEventListener("touchcancel", resetGesture, { passive: true });
+
+})();
+
+</script>
+
+</body>
+</html>

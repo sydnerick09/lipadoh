@@ -880,7 +880,7 @@
     });
     phoneInput.addEventListener("blur", lookupPhone);
     amountInput.addEventListener("input", updateContinue);
-    continueButton.addEventListener("click", () => {
+    continueButton.addEventListener("click", async () => {
       updateContinue();
       if (continueButton.disabled || !matchedRecipient?.name) return;
       const payload = {
@@ -889,10 +889,32 @@
         identifier: phoneInput.value.trim(),
         phone: phoneInput.value.trim(),
         name: matchedRecipient?.name || "",
-        amount: Number(amountInput.value), transactionCost: Number(matchedRecipient?.transactionCost || 0), currency: "Ksh", createdAt: new Date().toISOString()
+        amount: Number(amountInput.value),
+        transactionCost: Number(matchedRecipient?.transactionCost || 0),
+        currency: "Ksh"
       };
-      sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
-      window.location.assign(new URL("receipt.html", window.location.href).href);
+      continueButton.disabled = true;
+      try {
+        const response = await fetch("/api/create-transaction", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Could not save transaction details.");
+        payload.transactionId = result.transactionId;
+        payload.createdAt = result.createdAt || new Date().toISOString();
+        payload.name = result.name || payload.name;
+        payload.transactionCost = Number(result.transactionCost ?? payload.transactionCost);
+        payload.amount = Number(result.amount ?? payload.amount);
+        sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
+        window.location.assign(new URL("receipt.html", window.location.href).href);
+      } catch (error) {
+        phoneMessage.textContent = error.message || "Unable to continue. Please try again.";
+        phoneMessage.style.color = "#c62828";
+        continueButton.disabled = false;
+        updateContinue();
+      }
     });
     updateContinue();
   </script>

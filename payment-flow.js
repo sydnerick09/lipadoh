@@ -125,6 +125,10 @@
       const result = await saved.json().catch(() => ({}));
       if (!saved.ok) throw new Error(result.error || "Could not save transaction details.");
       if (result.transactionId) payload.transactionId = result.transactionId;
+      if (result.createdAt) payload.createdAt = result.createdAt;
+      if (result.name) payload.name = result.name;
+      if (result.transactionCost !== undefined) payload.transactionCost = Number(result.transactionCost);
+      if (result.amount !== undefined) payload.amount = Number(result.amount);
       sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
       window.location.replace("/receipt.html");
     } catch (error) {

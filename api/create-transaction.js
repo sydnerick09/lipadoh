@@ -18,6 +18,7 @@ module.exports = async (req,res) => {
     const account=String(b.account||"").trim(), amount=Number(b.amount);
     const map={
       "Send Money":{table:"recipients",field:"phone",name:"recipient_name",valid:/^0[17]\d{8}$/},
+      "Pochi la Biashara":{table:"recipients",field:"phone",name:"recipient_name",valid:/^0[17]\d{8}$/},
       "Buy Goods":{table:"buy_goods",field:"till_number",name:"business_name",valid:/^\d{5,20}$/},
       "Paybill":{table:"pay_bills",field:"paybill_number",name:"business_name",valid:/^\d{5,20}$/}
     };
@@ -35,6 +36,12 @@ module.exports = async (req,res) => {
       amount, transaction_cost:Number(record.transaction_cost||0), currency:"KES", status:"demo"
     };
     const saved=await db("gweno_transactions",{method:"POST",body:JSON.stringify([row])});
-    return res.status(200).json({transactionId:saved?.[0]?.id||null});
+    return res.status(200).json({
+      transactionId:saved?.[0]?.id||null,
+      createdAt:saved?.[0]?.created_at||null,
+      name:saved?.[0]?.recipient_name||record[cfg.name],
+      transactionCost:Number(saved?.[0]?.transaction_cost ?? record.transaction_cost ?? 0),
+      amount:Number(saved?.[0]?.amount ?? amount)
+    });
   } catch(e) { return res.status(500).json({error:e.message||"Could not save transaction."}); }
 };

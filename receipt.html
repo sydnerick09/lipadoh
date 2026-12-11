@@ -334,7 +334,7 @@
   document.getElementById("receiptAmount").textContent = `Ksh ${money(receiptData.amount)}`;
   const transactionCost = Math.max(0, Number(receiptData.transactionCost || 0));
   document.getElementById("receiptCost").textContent = `Transaction cost: Ksh ${money(transactionCost)}`;
-  document.getElementById("transactionId").textContent = "ID: " + (receiptData.transactionId || ("UL1H" + Math.random().toString(36).slice(2,10).toUpperCase()));
+  document.getElementById("transactionId").textContent = "ID: " + (receiptData.transactionId || "");
   document.getElementById("receiptName").textContent = receiptData.name;
   const serviceLabel = receiptData.service || "Pochi la Biashara";
   const serviceHeading = document.querySelector(".success");
@@ -361,6 +361,14 @@
   const doneButton = document.querySelector(".done");
   const notification = document.getElementById("transactionNotification");
   const dismissButton = document.getElementById("dismissNotification");
+  const notificationActions = document.querySelector(".notification-actions");
+  notificationActions?.addEventListener("click", event => {
+    const action = event.target.closest("span");
+    if (!action) return;
+    if (action.textContent.trim().toLowerCase() === "view profile") {
+      window.location.assign("/demo.html");
+    }
+  });
   let notificationVisible = false;
   let backStateAdded = false;
   let showTimer;
