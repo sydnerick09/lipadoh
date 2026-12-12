@@ -8,7 +8,7 @@ const DAILY_LIMIT = Number(process.env.DEMO_DAILY_LIMIT_KSH ?? 500000);
 function createTransactionReference() {
   let suffix = "";
   for (let i = 0; i < 6; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
-  return `DEMO${suffix}`;
+  return `ULBH${suffix}`;
 }
 async function db(path, options = {}) {
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(URL) || !KEY) throw new Error("Database connection is not configured.");

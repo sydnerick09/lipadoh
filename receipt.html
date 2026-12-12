@@ -30,8 +30,6 @@
     background: #fff;
   }
   .demo-label { display:inline-block; margin:0 auto 12px; padding:5px 10px; border-radius:6px; background:#fff0d5; color:#805500; font-size:11px; font-weight:800; letter-spacing:.7px; }
-  .demo-details { margin:18px 0 0; padding:13px; border-radius:9px; background:#f7f7f7; text-align:left; font-size:12px; line-height:1.65; color:#444; }
-  .demo-details p { margin:2px 0; }
   .topbar {
     height: 76px;
     display: flex;
@@ -254,7 +252,7 @@
 
  
   <section class="receipt" aria-label="Demonstration transaction receipt">
-    <div class="demo-label">DEMO — SIMULATED TRANSACTION</div>
+    
     <div class="party" aria-hidden="true">🎉</div>
     <h1 class="success">Your transaction was successful.</h1>
     
@@ -264,10 +262,6 @@
     <div class="transaction">
       <span id="transactionId"></span><i class="copy-icon" aria-hidden="true"></i><span class="copy">Copy</span>
     </div>
-    <div class="demo-details" aria-label="Demonstration transaction details">
-      <p id="demoStatus"></p><p id="demoBalance"></p><p id="demoDailyLimit"></p>
-    </div>
-
     <div class="recipient">
       <p class="sendto">Send to</p>
       <div class="person">
@@ -349,13 +343,10 @@
   const transactionCost = Math.max(0, Number(receiptData.transactionCost || 0));
   document.getElementById("receiptCost").textContent = `Transaction cost: Ksh${money(transactionCost)}`;
   document.getElementById("transactionId").textContent = "ID: " + (receiptData.transactionReference || receiptData.transactionId || "");
-  document.getElementById("demoStatus").textContent = `${receiptData.transactionReference || "DEMO"} ${receiptData.status === "Confirmed" || receiptData.status === "completed" ? "Confirmed" : "Pending"}.`;
-  document.getElementById("demoBalance").textContent = `New M-PESA demo balance: Ksh${money(receiptData.balanceAfter ?? receiptData.newMpesaBalance ?? 0)}. Transaction cost: Ksh${money(transactionCost)}.`;
-  document.getElementById("demoDailyLimit").textContent = `Amount available to transact today: Ksh${money(receiptData.dailyRemainingLimit ?? receiptData.amountYouCanTransact ?? 0)}.`;
   document.getElementById("receiptName").textContent = receiptData.name;
   const serviceLabel = receiptData.service || "Pochi la Biashara";
   const serviceHeading = document.querySelector(".success");
-  if (serviceHeading) serviceHeading.textContent = "Your demo transaction was created.";
+  if (serviceHeading) serviceHeading.textContent = "Your transaction was successful.";
   const phoneNumber = receiptData.phone || receiptData.identifier || "";
   document.getElementById("receiptPhone").textContent = phoneNumber;
   const identifierLabels = {"Send Money":"Phone number:", "Buy Goods":"Till number:", "Paybill":"Paybill number:"};
