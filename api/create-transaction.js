@@ -1,4 +1,10 @@
-const { randomBytes } = require("crypto");
+const { randomInt } = require("crypto");
+const REFERENCE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function createTransactionReference() {
+  let suffix = "";
+  for (let i = 0; i < 6; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
+  return `DEMO${suffix}`;
+}
 const URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 async function db(path, options={}) {
@@ -32,7 +38,7 @@ module.exports = async (req,res) => {
     const record=found?.[0];
     if(!record) return res.status(422).json({error:"The directory record could not be verified. Check the details and try again."});
     // Generate the transaction reference once on the server and persist it with this record.
-    const transactionReference = randomBytes(5).toString("hex").toUpperCase();
+    const transactionReference = createTransactionReference();
     const row={
       transaction_reference: transactionReference,
       service, identifier_label:String(b.identifierLabel||"").slice(0,40), identifier:id,

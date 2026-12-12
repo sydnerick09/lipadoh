@@ -133,6 +133,7 @@ create table if not exists public.gweno_transactions (
   transaction_cost numeric(14,2) not null default 0 check (transaction_cost >= 0),
   currency text not null default 'KES',
   status text not null default 'demo' check (status in ('demo','pending','completed','failed')),
+  transaction_reference text,
   created_at timestamptz not null default now()
 );
 create index if not exists gweno_transactions_created_at_idx on public.gweno_transactions(created_at desc);
@@ -142,3 +143,11 @@ create index if not exists buy_goods_till_idx on public.buy_goods(till_number);
 create index if not exists pay_bills_lookup_idx on public.pay_bills(paybill_number, account_number);
 alter table public.gweno_transactions enable row level security;
 revoke all on public.gweno_transactions from anon, authenticated;
+
+
+-- Transaction reference storage for the server-generated DEMO + six-letter IDs.
+alter table public.gweno_transactions
+  add column if not exists transaction_reference text;
+create unique index if not exists gweno_transactions_transaction_reference_unique
+  on public.gweno_transactions(transaction_reference)
+  where transaction_reference is not null;

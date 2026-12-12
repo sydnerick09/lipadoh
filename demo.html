@@ -338,7 +338,7 @@ body {
 .message-group, .message, .message p { min-width: 0; }
 .message-group { width: min(88%, 430px); }
 .message-group .message { height: auto; overflow: visible; overflow-wrap: anywhere; }
-.message p { white-space: normal; overflow-wrap: anywhere; }
+.message p { white-space: normal; overflow-wrap: break-word; word-break: normal; }
 
 .demo-watermark {
   position: fixed;
@@ -546,10 +546,10 @@ function renderLastTransaction() {
   const transactionTime = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hour12: true });
 
   lastTransactionContent.textContent =
-    `${reference}\nCONFIRMED\nKsh ${amount}\nSent to: ${recipient}\n${formatOrdinalDate(date)}\n${transactionTime}\n` +
-    `New M-PESA balance: Ksh ${balance}\nTransaction cost: Ksh ${cost}\n` +
-    `Amount you can transact within the day is ${transferable}.`;
-  lastTransactionContent.style.whiteSpace = "pre-line";
+    `${reference} — DEMO transaction confirmed. Ksh ${amount} sent to ${recipient} on ${formatOrdinalDate(date)} at ${transactionTime}. ` +
+    `New demo balance: Ksh ${balance}. Demo transaction cost: Ksh ${cost}. ` +
+    `Demo amount you can transact within the day: Ksh ${transferable}.`;
+  lastTransactionContent.style.whiteSpace = "normal";
   lastMessageTime.textContent = formatMessageTime(transactionDate);
 }
 

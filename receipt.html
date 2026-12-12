@@ -338,7 +338,7 @@
   document.getElementById("receiptName").textContent = receiptData.name;
   const serviceLabel = receiptData.service || "Pochi la Biashara";
   const serviceHeading = document.querySelector(".success");
-  if (serviceHeading) serviceHeading.textContent = "Your transaction was successful.";
+  if (serviceHeading) serviceHeading.textContent = "Your demo transaction was created.";
   const phoneNumber = receiptData.phone || receiptData.identifier || "";
   document.getElementById("receiptPhone").textContent = phoneNumber;
   const identifierLabels = {"Send Money":"Phone number:", "Buy Goods":"Till number:", "Paybill":"Paybill number:"};
