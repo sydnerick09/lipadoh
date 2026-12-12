@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#080a0d">
 <title>GWENO — Transaction Receipt</title>
 
 <style>
@@ -15,7 +15,7 @@
     --muted: #858585;
     --light: #f6f6f6;
   }
-  html, body { margin: 0; min-height: 100%; background: #fff; }
+  html, body { margin: 0; min-height: 100%; background: #080a0d; }
   body {
     font-family: Roboto, "Arial", sans-serif;
     color: var(--text);
@@ -29,6 +29,9 @@
     position: relative;
     background: #fff;
   }
+  .demo-label { display:inline-block; margin:0 auto 12px; padding:5px 10px; border-radius:6px; background:#fff0d5; color:#805500; font-size:11px; font-weight:800; letter-spacing:.7px; }
+  .demo-details { margin:18px 0 0; padding:13px; border-radius:9px; background:#f7f7f7; text-align:left; font-size:12px; line-height:1.65; color:#444; }
+  .demo-details p { margin:2px 0; }
   .topbar {
     height: 76px;
     display: flex;
@@ -250,7 +253,8 @@
   </header>
 
  
-  <section class="receipt" aria-label="Transaction receipt">
+  <section class="receipt" aria-label="Demonstration transaction receipt">
+    <div class="demo-label">DEMO — SIMULATED TRANSACTION</div>
     <div class="party" aria-hidden="true">🎉</div>
     <h1 class="success">Your transaction was successful.</h1>
     
@@ -259,6 +263,9 @@
     <p class="cost" id="receiptCost">Transaction cost: Ksh 0.01</p>
     <div class="transaction">
       <span id="transactionId"></span><i class="copy-icon" aria-hidden="true"></i><span class="copy">Copy</span>
+    </div>
+    <div class="demo-details" aria-label="Demonstration transaction details">
+      <p id="demoStatus"></p><p id="demoBalance"></p><p id="demoDailyLimit"></p>
     </div>
 
     <div class="recipient">
@@ -321,20 +328,30 @@
 </div>
 
 <script>
-(() => {
-  const receiptData = JSON.parse(sessionStorage.getItem("demoReceipt") || "null");
+(async () => {
+  let receiptData = JSON.parse(sessionStorage.getItem("demoReceipt") || "null");
   if (!receiptData) { window.location.replace("index.html"); return; }
+  if (receiptData.transactionId) {
+    try {
+      const response = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(receiptData.transactionId)}`, {cache:"no-store"});
+      if (response.ok) receiptData = {...receiptData, ...await response.json()};
+    } catch (_) { /* retain the saved demonstration snapshot */ }
+    sessionStorage.setItem("demoReceipt", JSON.stringify(receiptData));
+  }
   const money = n => Number(n).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
-  const now = new Date(receiptData.createdAt);
+  const now = new Date(receiptData.createdAt || receiptData.transactionDate);
   const day = now.getDate();
   const suffix = (day % 100 >= 11 && day % 100 <= 13) ? "th" : ({1:"st",2:"nd",3:"rd"}[day % 10] || "th");
-  const datePart = `${day}${suffix} ${now.toLocaleDateString("en-GB", {month:"short",year:"numeric"})}`;
-  const timePart = now.toLocaleTimeString("en-US", {hour:"numeric",minute:"2-digit",hour12:true});
+  const datePart = new Intl.DateTimeFormat("en-GB", {timeZone:"Africa/Nairobi",day:"2-digit",month:"2-digit",year:"2-digit"}).format(now);
+  const timePart = new Intl.DateTimeFormat("en-US", {timeZone:"Africa/Nairobi",hour:"numeric",minute:"2-digit",hour12:true}).format(now).toUpperCase();
   document.getElementById("receiptDate").textContent = `${datePart} / ${timePart}`;
-  document.getElementById("receiptAmount").textContent = `Ksh ${money(receiptData.amount)}`;
+  document.getElementById("receiptAmount").textContent = `Ksh${money(receiptData.amount)}`;
   const transactionCost = Math.max(0, Number(receiptData.transactionCost || 0));
-  document.getElementById("receiptCost").textContent = `Transaction cost: Ksh ${money(transactionCost)}`;
+  document.getElementById("receiptCost").textContent = `Transaction cost: Ksh${money(transactionCost)}`;
   document.getElementById("transactionId").textContent = "ID: " + (receiptData.transactionReference || receiptData.transactionId || "");
+  document.getElementById("demoStatus").textContent = `${receiptData.transactionReference || "DEMO"} ${receiptData.status === "Confirmed" || receiptData.status === "completed" ? "Confirmed" : "Pending"}.`;
+  document.getElementById("demoBalance").textContent = `New M-PESA demo balance: Ksh${money(receiptData.balanceAfter ?? receiptData.newMpesaBalance ?? 0)}. Transaction cost: Ksh${money(transactionCost)}.`;
+  document.getElementById("demoDailyLimit").textContent = `Amount available to transact today: Ksh${money(receiptData.dailyRemainingLimit ?? receiptData.amountYouCanTransact ?? 0)}.`;
   document.getElementById("receiptName").textContent = receiptData.name;
   const serviceLabel = receiptData.service || "Pochi la Biashara";
   const serviceHeading = document.querySelector(".success");

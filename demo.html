@@ -28,6 +28,7 @@
 }
 
 html, body {
+  background: #080a0d !important;
   margin: 0;
   width: 100%;
   min-width: 0;
@@ -39,6 +40,7 @@ html, body {
 }
 
 body {
+  background: #080a0d !important;
   font-family: Roboto, Arial, sans-serif;
   color: var(--text);
   display: flex;
@@ -507,57 +509,57 @@ function formatMessageTime(date) {
   return `${days} ${days === 1 ? "day" : "days"} ago`;
 }
 
-const receiptData = (() => {
+const storedReceipt = (() => {
   try { return JSON.parse(sessionStorage.getItem("demoReceipt") || "null"); }
   catch (_) { return null; }
 })();
-
 const lastTransactionContent = document.getElementById("last-transaction-content");
 const lastMessageTime = document.getElementById("second-time");
 let transactionDate = null;
-
-function formatMoney(value) {
-  const amount = Number(value);
-  return Number.isFinite(amount) ? amount.toLocaleString("en-KE", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2
-  }) : "0.00";
+const formatMoney = value => `Ksh${Number(value || 0).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+const kenyaDate = value => new Intl.DateTimeFormat("en-GB", {
+  timeZone:"Africa/Nairobi", day:"2-digit", month:"2-digit", year:"2-digit"
+}).format(new Date(value));
+const kenyaTime = value => new Intl.DateTimeFormat("en-US", {
+  timeZone:"Africa/Nairobi", hour:"numeric", minute:"2-digit", hour12:true
+}).format(new Date(value)).toUpperCase();
+function formatMessageTime(date) {
+  const difference = Math.max(0, Date.now() - date.getTime());
+  const minutes = Math.floor(difference / 60000), hours = Math.floor(difference / 3600000), days = Math.floor(difference / 86400000);
+  if (difference < 60000) return "Now";
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? "min" : "mins"} ago`;
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  return `${days} ${days === 1 ? "day" : "days"} ago`;
 }
-
-function formatOrdinalDate(date) {
-  const day = date.getDate();
-  const suffix = day % 10 === 1 && day !== 11 ? "st" :
-    day % 10 === 2 && day !== 12 ? "nd" :
-    day % 10 === 3 && day !== 13 ? "rd" : "th";
-  return `${day}${suffix} ${date.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}`;
-}
-
-function renderLastTransaction() {
-  if (!receiptData || !(receiptData.transactionReference || receiptData.transactionId) || !receiptData.createdAt) return;
-  const date = new Date(receiptData.createdAt);
+async function loadTransaction() {
+  if (!storedReceipt) return;
+  let tx = storedReceipt;
+  if (storedReceipt.transactionId) {
+    try {
+      const response = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(storedReceipt.transactionId)}`, {cache:"no-store"});
+      if (response.ok) tx = {...storedReceipt, ...await response.json()};
+    } catch (_) { /* Keep the locally stored snapshot available offline. */ }
+  }
+  const date = new Date(tx.createdAt || tx.transactionDate);
   if (Number.isNaN(date.getTime())) return;
   transactionDate = date;
-
-  const reference = String(receiptData.transactionReference || receiptData.transactionId);
-  const recipient = String(receiptData.name || receiptData.recipientName || "").trim();
-  const amount = formatMoney(receiptData.amount);
-  const balance = formatMoney(receiptData.newMpesaBalance ?? receiptData.balance ?? 49000);
-  const cost = formatMoney(receiptData.transactionCost ?? 0);
-  const transferable = receiptData.amountYouCanTransact ?? receiptData.amountYouCanTransfer ?? "499,827.00";
-  const transactionTime = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hour12: true });
-
-  lastTransactionContent.textContent =
-    `${reference} — DEMO transaction confirmed. Ksh ${amount} sent to ${recipient} on ${formatOrdinalDate(date)} at ${transactionTime}. ` +
-    `New demo balance: Ksh ${balance}. Demo transaction cost: Ksh ${cost}. ` +
-    `Demo amount you can transact within the day: Ksh ${transferable}.`;
+  const reference = String(tx.transactionReference || tx.transactionId || "");
+  const recipient = String(tx.recipientName || tx.name || "").trim();
+  const amount = formatMoney(tx.amount);
+  const balance = formatMoney(tx.balanceAfter ?? tx.newMpesaBalance ?? 0);
+  const cost = formatMoney(tx.transactionCost ?? 0);
+  const remaining = formatMoney(tx.dailyRemainingLimit ?? tx.amountYouCanTransact ?? 0);
+  const status = tx.status === "Confirmed" || tx.status === "completed" ? "Confirmed" : "Pending";
+  lastTransactionContent.textContent = `${reference} ${status}. ${amount} sent to ${recipient} on ${kenyaDate(date)} at ${kenyaTime(date)}. New M-PESA balance is ${balance}. Transaction cost, ${cost}. Amount you can transact within the day is ${remaining}.`;
   lastTransactionContent.style.whiteSpace = "normal";
-  lastMessageTime.textContent = formatMessageTime(transactionDate);
+  lastMessageTime.textContent = formatMessageTime(date);
+  sessionStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
 }
-
-renderLastTransaction();
+loadTransaction();
 const transactionTimeTimer = window.setInterval(() => {
   if (transactionDate) lastMessageTime.textContent = formatMessageTime(transactionDate);
 }, 15000);
-window.addEventListener("pagehide", () => window.clearInterval(transactionTimeTimer), { once: true });
+window.addEventListener("pagehide", () => window.clearInterval(transactionTimeTimer), {once:true});
 
 /* Keep the original sample's first timestamp as a static conversation separator. */
 const sampleDate = new Date();
