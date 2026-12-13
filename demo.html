@@ -7,118 +7,41 @@
 <meta name="theme-color" content="#080a0d">
 <style>
 :root {
-  --screen: #080a0d;
-  --header: #101318;
-  --bubble: #1b2027;
-  --text: #e6e9e2;
-  --yellow: #ffca28;
-  --blue: #8ab4f8;
-  --header-h: 76px;
-  --bubble-font: 18px;
-  --bubble-line: 1.49;
-  --first-width: 72.5%;
-  --second-width: 61.5%;
-  --sticker-width: 61.5%;
+  --screen: #080a0d; --header: #101318; --bubble: #1b2027; --text: #e6e9e2;
+  --yellow: #ffca28; --blue: #8ab4f8;
+  --header-h: 76px; --bubble-font: 18px; --bubble-line: 1.49;
+  --first-width: 72.5%; --second-width: 61.5%; --sticker-width: 61.5%;
 }
 * { box-sizing: border-box; }
-html, body {
-  background: #080a0d !important;
-  margin: 0;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  min-height: 100%;
-  background: #080a0d;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-body {
-  background: #080a0d !important;
-  font-family: Roboto, Arial, sans-serif;
-  color: var(--text);
-  display: flex;
-  justify-content: stretch;
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-.phone {
-  --vertical-zoom: 1;
-  width: 100%;
-  max-width: none;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--screen);
-  touch-action: pan-y;
-}
-.topbar {
-  height: var(--header-h);
-  flex: 0 0 var(--header-h);
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: max(0px, env(safe-area-inset-top)) 18px 0;
-  background: var(--header);
-  border-bottom: 1px solid #ffffff0b;
-  z-index: 2;
-}
+html, body { background: #080a0d !important; margin: 0; width: 100%; min-width: 0; height: 100%; min-height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; color: var(--text); display: flex; justify-content: stretch; min-height: 100vh; min-height: 100dvh; }
+.phone { --vertical-zoom: 1; width: 100%; max-width: none; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--screen); touch-action: pan-y; }
+.topbar { height: var(--header-h); flex: 0 0 var(--header-h); display: flex; align-items: center; gap: 15px; padding: max(0px, env(safe-area-inset-top)) 18px 0; background: var(--header); border-bottom: 1px solid #ffffff0b; z-index: 2; }
 .back { width: 25px; flex: 0 0 25px; color: #e1e5dd; }
 .back svg { display: block; width: 27px; }
-.avatar {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  border-radius: 50%;
-  background: #ffca28;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
+.avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: #ffca28; display: grid; place-items: center; overflow: hidden; }
 .avatar svg { width: 29px; height: 29px; display: block; }
 .contact-name { font-size: 22px; font-weight: 600; color: #e0e4dc; letter-spacing: -.35px; line-height: 1; }
 .menu { margin-left: auto; width: 24px; text-align: center; color: #d9ded5; font-size: 28px; line-height: 1; position: relative; }
 .menu:after { content: ""; position: absolute; right: -2px; top: -5px; width: 7px; height: 7px; border-radius: 50%; background: #efb1b9; }
-.messages {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  padding: 5px 12px 14px;
-  scrollbar-width: none;
-  touch-action: pan-y;
-}
+.messages { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 5px 12px 14px; scrollbar-width: none; touch-action: pan-y; }
 .messages::-webkit-scrollbar { display: none; }
+
+/* === TIME SEPARATOR - centred, outside bubble, like "Friday • 17:30" reference === */
 .message-time {
-  display: block;
-  width: var(--first-width);
-  margin: 9px 0 5px;
-  text-align: center;
-  color: #9ba397;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: .1px;
+  display: flex; justify-content: center; align-items: center;
+  width: 100%; margin: 18px 0 12px; padding: 0;
+  text-align: center; color: #a8b0a8;
+  font-size: 14px; font-weight: 400; line-height: 1.3; letter-spacing: .1px;
 }
-.message-time.second { width: var(--second-width); }
-.message {
-  display: block;
-  width: 68%;
-  max-width: 100%;
-  margin: 0 0 3px;
-  padding: 13px 17px 13px 20px;
-  border-radius: 0 27px 27px 6px;
-  background: var(--bubble);
-  color: var(--text);
-  font-size: var(--bubble-font);
-  line-height: var(--bubble-line);
-  letter-spacing: -.25px;
-  overflow-wrap: anywhere;
-}
+.message-time.second { width: 100%; }
+
+/* === UNREAD SEPARATOR - like ZIIDI reference: line — Unread — line === */
+.unread-separator { display: flex; align-items: center; gap: 12px; width: 100%; }
+.unread-separator .unread-line { flex: 1; height: 1px; background: #5a625a; }
+.unread-separator .unread-text { color: #a8b0a8; font-size: 13px; white-space: nowrap; }
+
+.message { display: block; width: 68%; max-width: 100%; margin: 0 0 3px; padding: 13px 17px 13px 20px; border-radius: 0 27px 27px 6px; background: var(--bubble); color: var(--text); font-size: var(--bubble-font); line-height: var(--bubble-line); letter-spacing: -.25px; overflow-wrap: anywhere; }
 .message p { margin: 0; }
 .message a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .message-one { width: var(--first-width); }
@@ -127,22 +50,22 @@ body {
 .message.narrow { width: var(--second-width); }
 .message-group { width: var(--second-width); max-width: 100%; margin: 0; padding: 0; }
 .message-group .message { width: 100%; margin: 0; border-radius: 0 27px 0 6px; }
+
+/* === TAP TO LOAD PREVIEW - inside same bubble, below text, like reference === */
+.tap-preview {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  margin: 14px -17px -13px -20px; padding: 18px 16px 16px;
+  border-top: 1px solid #333a33;
+  color: #e6e9e2; text-align: center; cursor: pointer; user-select: none;
+}
+.tap-preview .tap-icon { font-size: 22px; line-height: 1; }
+.tap-preview .tap-text { font-size: 16px; line-height: 1.3; }
+
 .sticker-attachment { width: 100%; margin: 0; padding: 0; overflow: hidden; line-height: 0; border-radius: 0 0 27px 6px; }
 .custom-sticker { display: block; width: 100%; height: auto; max-width: 100%; object-fit: contain; object-position: left top; }
 .source { margin: 7px 0 12px 25px; color: var(--blue); font-size: 12px; }
 .source a { color: var(--blue); text-decoration: none; }
-.notice {
-  flex: 0 0 auto;
-  min-height: 105px;
-  padding: 23px 28px 18px;
-  border-radius: 34px 34px 0 0;
-  background: var(--bubble);
-  color: #d9ded6;
-  font-size: 16px;
-  line-height: 1.55;
-  box-shadow: 0 -5px 18px #0002;
-  z-index: 2;
-}
+.notice { flex: 0 0 auto; min-height: 105px; padding: 23px 28px 18px; border-radius: 34px 34px 0 0; background: var(--bubble); color: #d9ded6; font-size: 16px; line-height: 1.55; box-shadow: 0 -5px 18px #0002; z-index: 2; }
 .notice a { color: #a9c99d; text-decoration: underline; text-underline-offset: 2px; }
 @media(max-width: 390px) {
   :root { --bubble-font: 16px; --header-h: 68px; }
@@ -157,37 +80,20 @@ body {
 .message-group { width: min(88%, 430px); }
 .message-group .message { height: auto; overflow: visible; overflow-wrap: anywhere; }
 .message p { white-space: normal; overflow-wrap: break-word; word-break: normal; }
-.demo-watermark {
-  position: fixed;
-  z-index: 20;
-  top: max(8px, env(safe-area-inset-top));
-  right: 10px;
-  padding: 5px 9px;
-  border: 1px solid #ffca28;
-  border-radius: 5px;
-  background: #17130a;
-  color: #ffda70;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .8px;
-  pointer-events: none;
-}
+.demo-watermark { position: fixed; z-index: 20; top: max(8px, env(safe-area-inset-top)); right: 10px; padding: 5px 9px; border: 1px solid #ffca28; border-radius: 5px; background: #17130a; color: #ffda70; font-size: 10px; font-weight: 800; letter-spacing: .8px; pointer-events: none; }
 </style>
 </head>
 <body>
 <main class="phone">
   <header class="topbar">
-    <div class="back" aria-label="Back">
-      <svg viewBox="0 0 32 32" fill="none"><path d="M19.5 5.5L9 16l10.5 10.5M9.5 16H28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
-    <div class="avatar" aria-label="M-PESA profile">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="7.5" fill="#171b12"/><path d="M10 39c0-8.2 5.8-13 14-13s14 4.8 14 13" fill="#171b12"/></svg>
-    </div>
+    <div class="back" aria-label="Back"><svg viewBox="0 0 32 32" fill="none"><path d="M19.5 5.5L9 16l10.5 10.5M9.5 16H28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="avatar" aria-label="M-PESA profile"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="7.5" fill="#171b12"/><path d="M10 39c0-8.2 5.8-13 14-13s14 4.8 14 13" fill="#171b12"/></svg></div>
     <div class="contact-name">MPESA</div>
     <div class="menu" aria-hidden="true">⋮</div>
   </header>
   <section class="messages" aria-label="Message history">
     <div id="extra-messages"></div>
+
     <div class="message-time" id="first-time"></div>
     <article class="message message-one">
       <p>
@@ -197,13 +103,15 @@ body {
         See all your balances now
         <a href="#">https://saf.cx/kWQpy</a>.
       </p>
+      <!-- Tap to load preview added below original content, same bubble -->
+      <div class="tap-preview" role="button" tabindex="0"><span class="tap-icon">↻</span><span class="tap-text">Tap to load preview</span></div>
     </article>
+
+    <!-- Unread separator for latest auto-populated message - starts as "Unread", then Now / 1 minute ago... -->
     <div class="message-time second" id="second-time"></div>
     <div class="message-group">
       <article class="message message-two">
-        <p id="last-transaction-content">
-          Transaction details will appear here when a demo transaction is available.
-        </p>
+        <p id="last-transaction-content">Transaction details will appear here when a demo transaction is available.</p>
       </article>
       <div class="sticker-attachment">
         <!-- STICKER IMAGE LEFT ALONE - NOT CHANGED -->
@@ -212,10 +120,7 @@ body {
     </div>
     <div class="source">• <a href="#">Safaricom</a></div>
   </section>
-  <footer class="notice">
-    Sender can't accept replies. Contact them directly.
-    <a href="#">Learn more</a>
-  </footer>
+  <footer class="notice">Sender can't accept replies. Contact them directly. <a href="#">Learn more</a></footer>
 </main>
 <script>
 /* OPTIONAL EXTRA MESSAGES */
@@ -239,6 +144,50 @@ const messages = [
   "UL8H2N7F4Y Confirmed. Ksh2,200.00 sent to PURITY AKINYI 0728***639 on 12/12/26 at 6:11 AM. New  M-PESA balance is Ksh32,500.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
   "UL8H4W8C5Z Confirmed. You have received Ksh3,500.00 from DENNIS MWANGI 0705***218 on 12/12/26 at 6:15 AM. New  M-PESA balance is Ksh36,000.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir"
 ];
+
+/* --- Parse "on 12/12/26 at 12:45 PM" --- */
+function parseMpesaDateTime(text) {
+  const m = String(text).match(/on\s+(\d{1,2})\/(\d{1,2})\/(\d{2})\s+at\s+(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+  if (!m) return null;
+  let [, dd, mm, yy, hh, min, ampm] = m;
+  let h = Number(hh) % 12; if (/pm/i.test(ampm)) h += 12;
+  return new Date(2000 + Number(yy), Number(mm) - 1, Number(dd), h, Number(min));
+}
+/* --- Time separator: "Friday • 17:30" if within 7 days, else "Friday 11 Dec • 17:30" like ZIIDI ref --- */
+function formatTimeSeparator(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  if (isNaN(d.getTime())) return "";
+  const weekday = d.toLocaleDateString("en-GB", { weekday: "long" });
+  const time = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  const diffDays = (Date.now() - d.getTime()) / 86400000;
+  if (diffDays < 7 && diffDays >= -1) return `${weekday} • ${time}`;
+  const dayMon = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return `${weekday} ${dayMon} • ${time}`;
+}
+function formatMessageTime(date) {
+  const diff = Math.max(0, Date.now() - new Date(date).getTime());
+  const mins = Math.floor(diff / 60000), hrs = Math.floor(diff / 3600000), days = Math.floor(diff / 86400000);
+  if (diff < 60000) return "Now";
+  if (mins < 60) return `${mins} ${mins === 1 ? "minute" : "minutes"} ago`;
+  if (hrs < 24) return `${hrs} ${hrs === 1 ? "hour" : "hours"} ago`;
+  return `${days} ${days === 1 ? "day" : "days"} ago`;
+}
+/* --- Tap to load preview element --- */
+function makeTapPreview() {
+  const el = document.createElement("div");
+  el.className = "tap-preview"; el.setAttribute("role", "button"); el.tabIndex = 0;
+  el.innerHTML = `<span class="tap-icon">↻</span><span class="tap-text">Tap to load preview</span>`;
+  const onTap = () => {
+    if (el.dataset.loading) return;
+    el.dataset.loading = "1";
+    el.querySelector(".tap-text").textContent = "Loading...";
+    setTimeout(() => { el.querySelector(".tap-text").textContent = "Tap to load preview"; delete el.dataset.loading; }, 1000);
+  };
+  el.addEventListener("click", onTap);
+  el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
+  return el;
+}
+
 const extraMessages = document.getElementById("extra-messages");
 messages.forEach((item, index) => {
   const text = String(item || "").trim();
@@ -246,56 +195,69 @@ messages.forEach((item, index) => {
   const group = document.createElement("div");
   const timestamp = document.createElement("div");
   timestamp.className = "message-time";
-  timestamp.dataset.messageTime = "true";
+  const parsed = parseMpesaDateTime(text);
+  if (parsed) timestamp.textContent = formatTimeSeparator(parsed);
   const bubble = document.createElement("article");
   bubble.className = "message " + (index % 2 === 0 ? "wide" : "narrow");
   const paragraph = document.createElement("p");
   paragraph.textContent = text;
   bubble.appendChild(paragraph);
+  // Only where message has a link, like reference images
+  if (/saf\.cx|https?:\/\//i.test(text)) bubble.appendChild(makeTapPreview());
   group.appendChild(timestamp);
   group.appendChild(bubble);
   extraMessages.appendChild(group);
 });
 
-/* Render the current transaction into the existing final message only. */
-function formatMessageTime(date) {
-  const difference = Math.max(0, Date.now() - date.getTime());
-  const minutes = Math.floor(difference / 60000);
-  const hours = Math.floor(difference / 3600000);
-  const days = Math.floor(difference / 86400000);
-  if (difference < 60000) return "Now";
-  if (minutes < 60) return `${minutes} ${minutes === 1 ? "min" : "mins"} ago`;
-  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
-  return `${days} ${days === 1 ? "day" : "days"} ago`;
-}
-
-const storedReceipt = (() => {
-  try { return JSON.parse(sessionStorage.getItem("demoReceipt") || "null"); }
-  catch (_) { return null; }
-})();
+/* --- Last transaction: your code, unchanged --- */
+const storedReceipt = (() => { try { return JSON.parse(sessionStorage.getItem("demoReceipt") || "null"); } catch (_) { return null; } })();
 const lastTransactionContent = document.getElementById("last-transaction-content");
 const lastMessageTime = document.getElementById("second-time");
 let transactionDate = null;
+let unreadStartTime = null; // when Unread first shown
 const formatMoney = value => `Ksh${Number(value || 0).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2})}`;
-const kenyaDate = value => new Intl.DateTimeFormat("en-GB", {
-  timeZone:"Africa/Nairobi", day:"2-digit", month:"2-digit", year:"2-digit"
-}).format(new Date(value));
-const kenyaTime = value => new Intl.DateTimeFormat("en-US", {
-  timeZone:"Africa/Nairobi", hour:"numeric", minute:"2-digit", hour12:true
-}).format(new Date(value)).toUpperCase();
+const kenyaDate = value => new Intl.DateTimeFormat("en-GB", { timeZone:"Africa/Nairobi", day:"2-digit", month:"2-digit", year:"2-digit" }).format(new Date(value));
+const kenyaTime = value => new Intl.DateTimeFormat("en-US", { timeZone:"Africa/Nairobi", hour:"numeric", minute:"2-digit", hour12:true }).format(new Date(value)).toUpperCase();
+
+/* Unread -> Now -> 1 minute ago... */
+function renderUnreadOrTime() {
+  if (!transactionDate || !unreadStartTime) return;
+  const elapsed = Date.now() - unreadStartTime;
+  if (elapsed < 30000) {
+    // First 30 seconds: Unread with lines, exactly like ZIIDI ref
+    lastMessageTime.innerHTML = "";
+    const wrap = document.createElement("div");
+    wrap.className = "unread-separator";
+    wrap.innerHTML = `<span class="unread-line"></span><span class="unread-text">Unread</span><span class="unread-line"></span>`;
+    lastMessageTime.appendChild(wrap);
+  } else {
+    // After 30s: centred Now / 1 minute ago / 2 minutes ago...
+    lastMessageTime.textContent = formatMessageTime(transactionDate);
+  }
+}
 
 async function loadTransaction() {
-  if (!storedReceipt) return;
+  if (!storedReceipt) {
+    // Fallback so preview still shows Unread logic: use now as latest message time
+    transactionDate = new Date();
+    unreadStartTime = Date.now();
+    renderUnreadOrTime();
+    // First message separator from its own text
+    const firstParsed = parseMpesaDateTime(document.querySelector(".message-one p").textContent);
+    if (firstParsed) document.getElementById("first-time").textContent = formatTimeSeparator(firstParsed);
+    return;
+  }
   let tx = storedReceipt;
   if (storedReceipt.transactionId) {
     try {
       const response = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(storedReceipt.transactionId)}`, {cache:"no-store"});
       if (response.ok) tx = {...storedReceipt, ...await response.json()};
-    } catch (_) { /* Keep the locally stored snapshot available offline. */ }
+    } catch (_) {}
   }
   const date = new Date(tx.createdAt || tx.transactionDate);
   if (Number.isNaN(date.getTime())) return;
   transactionDate = date;
+  unreadStartTime = Date.now(); // Unread starts when message is populated
 
   // ---- YOUR CODE - REPLACED HERE EXACTLY AS YOU SENT IT ----
   const reference = String(tx.transactionReference || tx.transactionId || "");
@@ -305,25 +267,23 @@ async function loadTransaction() {
   const cost = formatMoney(tx.transactionCost ?? 0);
   const remaining = formatMoney(tx.dailyRemainingLimit ?? tx.amountYouCanTransact ?? 0);
   const status = tx.status === "Confirmed" || tx.status === "completed" ? "Confirmed" : "Pending";
-
   lastTransactionContent.textContent =
     `${reference} ${status}. ${amount} sent to ${recipient} on ${kenyaDate(date)} at ${kenyaTime(date)}. New M-PESA balance is ${balance}. Transaction cost, ${cost}. Amount you can transact within the day is ${remaining}.`;
   // ---- END YOUR CODE ----
 
   lastTransactionContent.style.whiteSpace = "normal";
-  lastMessageTime.textContent = formatMessageTime(date);
+  renderUnreadOrTime();
   sessionStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
 }
 loadTransaction();
-const transactionTimeTimer = window.setInterval(() => {
-  if (transactionDate) lastMessageTime.textContent = formatMessageTime(transactionDate);
-}, 15000);
+
+/* Update Unread -> Now -> 1 minute ago... every 5s */
+const transactionTimeTimer = window.setInterval(() => { renderUnreadOrTime(); }, 5000);
 window.addEventListener("pagehide", () => window.clearInterval(transactionTimeTimer), {once:true});
 
-/* Keep the original sample's first timestamp as a static conversation separator. */
-const sampleDate = new Date();
-const firstSampleDate = new Date(sampleDate.getTime() - 30 * 60 * 1000);
-document.getElementById("first-time").textContent = formatMessageTime(firstSampleDate);
+/* First message separator from its own date */
+const firstParsed = parseMpesaDateTime(document.querySelector(".message-one p").textContent);
+if (firstParsed) document.getElementById("first-time").textContent = formatTimeSeparator(firstParsed);
 </script>
 </body>
 </html>
