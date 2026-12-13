@@ -1,9 +1,7 @@
-
-
 {
   "name": "GWENO Hub",
   "short_name": "GWENO Hub",
-  "start_url": "/demo",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
