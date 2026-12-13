@@ -37,6 +37,10 @@
     {
       "source": "/withdraw",
       "destination": "/withdraw.html"
+    },
+    {
+      "source": "/demo",
+      "destination": "/demo.html"
     }
   ]
 }
