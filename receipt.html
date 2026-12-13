@@ -7,7 +7,7 @@
 <title>GWENO — Transaction Receipt</title>
 
 <style>
-  * { box-sizing: border-box; }
+    * { box-sizing: border-box; }
   :root {
     --green: #35a936;
     --green-dark: #279b37;
@@ -134,7 +134,7 @@
   @media (min-width: 600px) {
     body { background: #f7f7f7; padding: 22px 0; }
     .screen { min-height: calc(100svh - 44px); box-shadow: 0 0 18px rgba(0,0,0,.05); }
-  
+
   .nav-bar { position: absolute; bottom: 8px; }
   }
   @media (max-width: 360px) {
@@ -196,7 +196,6 @@
     .notification-card { animation: none; }
   }
 
-
   /* Responsive spacing refinements: CSS only; receipt markup and behavior remain unchanged. */
   .screen {
     width: min(100%, 430px);
@@ -231,7 +230,6 @@
 
 </style>
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#218a2e">
   <link rel="apple-touch-icon" href="/icons/gweno-192.png">
   <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </head>
@@ -250,12 +248,11 @@
     </div>
   </header>
 
- 
   <section class="receipt" aria-label="Demonstration transaction receipt">
-    
+
     <div class="party" aria-hidden="true">🎉</div>
     <h1 class="success">Your transaction was successful.</h1>
-    
+
     <p class="date" id="receiptDate"></p>
     <p class="amount" id="receiptAmount"></p>
     <p class="cost" id="receiptCost">Transaction cost: Ksh 0.01</p>
