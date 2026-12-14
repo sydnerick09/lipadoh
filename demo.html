@@ -2,54 +2,65 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080a0d">
-<title>GWENO — Messages</title>
-<link rel="manifest" href="/manifest.webmanifest">
+<title>MPESA Messages</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;background:#080a0d}body{font-family:Roboto,Arial,sans-serif} .screen{width:min(100%,430px);min-height:100svh;margin:0 auto;background:#fff;padding:16px 14px 30px} .top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px} .top h1{font-size:20px;margin:0} .back{font-size:15px;color:#35a936;cursor:pointer;border:0;background:transparent} .search{width:100%;height:42px;border-radius:10px;border:0;background:#f1f1f1;padding:0 12px;font-size:14px} .msg{display:flex;gap:12px;padding:14px 4px;border-bottom:1px solid #eee;cursor:pointer} .avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:#e8f5e9;color:#2e7d32;display:grid;place-items:center;font-weight:700;font-size:16px} .msg b{font-size:15px} .msg p{margin:4px 0 0;color:#666;font-size:13px;line-height:1.4} .time{margin-left:auto;color:#888;font-size:11px;white-space:nowrap} .empty{padding:30px 10px;text-align:center;color:#666;font-size:14px;line-height:1.6}
+:root { --screen:#080a0d; --header:#101318; --bubble:#1b2027; --text:#e6e9e2; --blue:#8ab4f8; --header-h:76px; --bubble-font:18px; --bubble-line:1.49; --first-width:72.5%; --second-width:61.5%; }
+*{box-sizing:border-box}
+html,body{background:#080a0d!important;margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#080a0d!important;font-family:Roboto,Arial,sans-serif;color:var(--text);display:flex;justify-content:stretch;min-height:100vh;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+/* FIX: dark strip behind gesture bar - kills thin green line */
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:30px;background:#080a0d;z-index:9999;pointer-events:none}
+.phone{width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#080a0d!important;padding-bottom:env(safe-area-inset-bottom)}
+.topbar{height:var(--header-h);flex:0 0 var(--header-h);display:flex;align-items:center;gap:15px;padding:max(0px,env(safe-area-inset-top)) 18px 0;background:var(--header);border-bottom:1px solid #ffffff0b;z-index:2}
+.back{width:25px;flex:0 0 25px;color:#e1e5dd}.back svg{display:block;width:27px}
+.avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#ffca28;display:grid;place-items:center;overflow:hidden}.avatar svg{width:29px;height:29px;display:block}
+.contact-name{font-size:22px;font-weight:600;color:#e0e4dc;letter-spacing:-.35px;line-height:1}
+.menu{margin-left:auto;width:24px;text-align:center;color:#d9ded5;font-size:28px;line-height:1;position:relative}
+.menu:after{content:"";position:absolute;right:-2px;top:-5px;width:7px;height:7px;border-radius:50%;background:#efb1b9}
+.messages{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:5px 12px 14px;scrollbar-width:none;background:#080a0d}
+.messages::-webkit-scrollbar{display:none}
+.message-time{display:flex;justify-content:center;width:100%;margin:18px 0 12px;text-align:center;color:#a8b0a8;font-size:14px}
+.unread-separator{display:flex;align-items:center;gap:12px;width:100%}.unread-separator .unread-line{flex:1;height:1px;background:#5a625a}.unread-separator .unread-text{color:#a8b0a8;font-size:13px;white-space:nowrap}
+.message{display:block;width:68%;margin:0 0 3px;padding:13px 17px 13px 20px;border-radius:0 27px 27px 6px;background:var(--bubble);color:var(--text);font-size:var(--bubble-font);line-height:var(--bubble-line);overflow-wrap:anywhere}
+.message p{margin:0}.message a{color:inherit;text-decoration:underline}
+.message-one{width:var(--first-width)}.message-two{width:var(--second-width)}
+.message-group{width:var(--second-width);margin:0;padding:0}.message-group .message{width:100%;margin:0;border-radius:0 27px 0 6px}
+/* FIX: green sticker hidden */
+.sticker-attachment{display:none!important}
+.tap-preview{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px -17px -13px -20px;padding:18px 16px 16px;border-top:1px solid #333a33;color:#e6e9e2;text-align:center;cursor:pointer}
+.tap-preview .tap-icon{font-size:22px}.tap-preview .tap-text{font-size:16px}
+.source{margin:7px 0 12px 25px;color:var(--blue);font-size:12px}.source a{color:var(--blue);text-decoration:none}
+.notice{flex:0 0 auto;min-height:105px;padding:23px 28px calc(30px + env(safe-area-inset-bottom));border-radius:34px 34px 0 0;background:var(--bubble)!important;color:#d9ded6;font-size:16px;line-height:1.55;z-index:2}
+.notice a{color:#a9c99d;text-decoration:underline}
+@media(max-width:390px){:root{--bubble-font:16px;--header-h:68px}.topbar{gap:12px;padding-left:14px;padding-right:14px}.avatar{width:38px;height:38px;flex-basis:38px}.contact-name{font-size:20px}.notice{font-size:15px;padding-left:22px;padding-right:22px}}
 </style>
 </head>
 <body>
-<main class="screen">
-<div class="top"><button class="back" onclick="window.location.assign('/receipt.html')">‹ Back</button><h1>Messages</h1><span></span></div>
-<input class="search" placeholder="Search messages">
-<div id="list"></div>
-<div class="empty" id="empty" hidden>No transaction yet.<br>Go back and complete a transaction first.</div>
+<main class="phone">
+<header class="topbar">
+<div class="back"><svg viewBox="0 0 32 32" fill="none"><path d="M19.5 5.5L9 16l10.5 10.5M9.5 16H28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="avatar"><svg viewBox="0 0 48 48"><circle cx="24" cy="15" r="7.5" fill="#171b12"/><path d="M10 39c0-8.2 5.8-13 14-13s14 4.8 14 13" fill="#171b12"/></svg></div>
+<div class="contact-name">MPESA</div><div class="menu">⋮</div>
+</header>
+<section class="messages">
+<div id="extra-messages"></div>
+<div class="message-time" id="first-time"></div>
+<article class="message message-one"><p>ULBHS5O3MQ Confirmed. Ksh480.00 sent to ZIIDI on 11/12/26 at 6:49 AM New M-PESA balance is Ksh65,401.01. Transaction cost, Ksh7.00. Amount you can transact within the day is 496,947.00. See all your balances now <a href="#">https://saf.cx/kWQpy</a>.</p><div class="tap-preview"><span class="tap-icon">↻</span><span class="tap-text">Tap to load preview</span></div></article>
+<div class="message-time second" id="second-time"></div>
+<div class="message-group"><article class="message message-two"><p id="last-transaction-content">Transaction details will appear here when a demo transaction is available.</p></article></div>
+<div class="source">• <a href="#">Safaricom</a></div>
+</section>
+<footer class="notice">Sender can't accept replies. Contact them directly. <a href="#">Learn more</a></footer>
 </main>
 <script>
-(async () => {
-  const params = new URLSearchParams(window.location.search);
-  const urlTx = params.get("transactionId");
-  let data = JSON.parse(sessionStorage.getItem("demoReceipt") || localStorage.getItem("demoReceipt") || "null");
-  if (!data && urlTx) {
-    try {
-      const r = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(urlTx)}`, {cache:"no-store"});
-      if (r.ok) data = await r.json();
-    } catch(_){}
-  }
-  if (data) { sessionStorage.setItem("demoReceipt", JSON.stringify(data)); localStorage.setItem("demoReceipt", JSON.stringify(data)); }
-  const list = document.getElementById("list");
-  const empty = document.getElementById("empty");
-  if (!data) { empty.hidden = false; return; }
-  const money = n => Number(n).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
-  const name = data.name || "Recipient";
-  const initials = name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
-  const now = new Date(data.createdAt || data.transactionDate || Date.now());
-  const time = new Intl.DateTimeFormat("en-US", {timeZone:"Africa/Nairobi",hour:"numeric",minute:"2-digit",hour12:true}).format(now);
-  const tx = data.transactionReference || data.transactionId || "";
-  list.innerHTML = `
-    <div class="msg" onclick="window.location.assign('/receipt.html')">
-      <div class="avatar">${initials}</div>
-      <div style="flex:1"><b>MPESA</b><p>- KSH ${money(data.amount)} Payment to ${name}. Transaction ID: ${tx}. Transaction cost: Ksh${money(data.transactionCost || 0)}</p></div>
-      <span class="time">${time}</span>
-    </div>
-    <div class="msg" onclick="window.location.assign('/receipt.html')">
-      <div class="avatar">${initials}</div>
-      <div style="flex:1"><b>${name}</b><p>View Profile - Tap to see receipt for Ksh${money(data.amount)}</p></div>
-      <span class="time">${time}</span>
-    </div>`;
-})();
+const messages=["UL8H7K2P9A Confirmed. Ksh90.00 sent to HENRY MUGAI 0712***431 on 12/12/26 at 12:45 PM. New M-PESA balance is Ksh31,910.00. Transaction cost, Ksh0.00. Amount you can transact within the day is 499,157.00."];
+function parseMpesaDateTime(t){const m=String(t).match(/on\s+(\d{1,2})\/(\d{1,2})\/(\d{2})\s+at\s+(\d{1,2}):(\d{2})\s*(AM|PM)/i);if(!m)return null;let[,dd,mm,yy,hh,min,ampm]=m;let h=Number(hh)%12;if(/pm/i.test(ampm))h+=12;return new Date(2000+Number(yy),Number(mm)-1,Number(dd),h,Number(min))}
+function formatTimeSeparator(d){d=d instanceof Date?d:new Date(d);if(isNaN(d.getTime()))return"";const w=d.toLocaleDateString("en-GB",{weekday:"long"});const t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");const diff=(Date.now()-d.getTime())/86400000;if(diff<7&&diff>=-1)return`${w} • ${t}`;return`${w} ${d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})} • ${t}`}
+const extra=document.getElementById("extra-messages");
+messages.forEach((item,i)=>{const g=document.createElement("div");const ts=document.createElement("div");ts.className="message-time";const p=parseMpesaDateTime(item);if(p)ts.textContent=formatTimeSeparator(p);const b=document.createElement("article");b.className="message "+(i%2===0?"wide":"narrow");const pa=document.createElement("p");pa.textContent=item;b.appendChild(pa);g.appendChild(ts);g.appendChild(b);extra.appendChild(g)});
+const firstParsed=parseMpesaDateTime(document.querySelector(".message-one p").textContent);if(firstParsed)document.getElementById("first-time").textContent=formatTimeSeparator(firstParsed);
 </script>
 </body>
 </html>
