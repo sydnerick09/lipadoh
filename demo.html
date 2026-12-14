@@ -2,288 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>MPESA Messages</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080a0d">
+<title>GWENO — Messages</title>
+<link rel="manifest" href="/manifest.webmanifest">
 <style>
-:root {
-  --screen: #080a0d; --header: #101318; --bubble: #1b2027; --text: #e6e9e2;
-  --yellow: #ffca28; --blue: #8ab4f8;
-  --header-h: 76px; --bubble-font: 18px; --bubble-line: 1.49;
-  --first-width: 72.5%; --second-width: 61.5%; --sticker-width: 61.5%;
-}
-* { box-sizing: border-box; }
-html, body { background: #080a0d !important; margin: 0; width: 100%; min-width: 0; height: 100%; min-height: 100%; overflow: hidden; overscroll-behavior: none; }
-body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; color: var(--text); display: flex; justify-content: stretch; min-height: 100vh; min-height: 100dvh; }
-.phone { --vertical-zoom: 1; width: 100%; max-width: none; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--screen); touch-action: pan-y; }
-.topbar { height: var(--header-h); flex: 0 0 var(--header-h); display: flex; align-items: center; gap: 15px; padding: max(0px, env(safe-area-inset-top)) 18px 0; background: var(--header); border-bottom: 1px solid #ffffff0b; z-index: 2; }
-.back { width: 25px; flex: 0 0 25px; color: #e1e5dd; }
-.back svg { display: block; width: 27px; }
-.avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: #ffca28; display: grid; place-items: center; overflow: hidden; }
-.avatar svg { width: 29px; height: 29px; display: block; }
-.contact-name { font-size: 22px; font-weight: 600; color: #e0e4dc; letter-spacing: -.35px; line-height: 1; }
-.menu { margin-left: auto; width: 24px; text-align: center; color: #d9ded5; font-size: 28px; line-height: 1; position: relative; }
-.menu:after { content: ""; position: absolute; right: -2px; top: -5px; width: 7px; height: 7px; border-radius: 50%; background: #efb1b9; }
-.messages { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 5px 12px 14px; scrollbar-width: none; touch-action: pan-y; }
-.messages::-webkit-scrollbar { display: none; }
-
-/* === TIME SEPARATOR - centred, outside bubble, like "Friday • 17:30" reference === */
-.message-time {
-  display: flex; justify-content: center; align-items: center;
-  width: 100%; margin: 18px 0 12px; padding: 0;
-  text-align: center; color: #a8b0a8;
-  font-size: 14px; font-weight: 400; line-height: 1.3; letter-spacing: .1px;
-}
-.message-time.second { width: 100%; }
-
-/* === UNREAD SEPARATOR - like ZIIDI reference: line — Unread — line === */
-.unread-separator { display: flex; align-items: center; gap: 12px; width: 100%; }
-.unread-separator .unread-line { flex: 1; height: 1px; background: #5a625a; }
-.unread-separator .unread-text { color: #a8b0a8; font-size: 13px; white-space: nowrap; }
-
-.message { display: block; width: 68%; max-width: 100%; margin: 0 0 3px; padding: 13px 17px 13px 20px; border-radius: 0 27px 27px 6px; background: var(--bubble); color: var(--text); font-size: var(--bubble-font); line-height: var(--bubble-line); letter-spacing: -.25px; overflow-wrap: anywhere; }
-.message p { margin: 0; }
-.message a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.message-one { width: var(--first-width); }
-.message-two { width: var(--second-width); }
-.message.wide { width: var(--first-width); }
-.message.narrow { width: var(--second-width); }
-.message-group { width: var(--second-width); max-width: 100%; margin: 0; padding: 0; }
-.message-group .message { width: 100%; margin: 0; border-radius: 0 27px 0 6px; }
-
-/* === TAP TO LOAD PREVIEW - inside same bubble, below text, like reference === */
-.tap-preview {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  margin: 14px -17px -13px -20px; padding: 18px 16px 16px;
-  border-top: 1px solid #333a33;
-  color: #e6e9e2; text-align: center; cursor: pointer; user-select: none;
-}
-.tap-preview .tap-icon { font-size: 22px; line-height: 1; }
-.tap-preview .tap-text { font-size: 16px; line-height: 1.3; }
-
-.sticker-attachment { width: 100%; margin: 0; padding: 0; overflow: hidden; line-height: 0; border-radius: 0 0 27px 6px; }
-.custom-sticker { display: block; width: 100%; height: auto; max-width: 100%; object-fit: contain; object-position: left top; }
-.source { margin: 7px 0 12px 25px; color: var(--blue); font-size: 12px; }
-.source a { color: var(--blue); text-: none; }
-.notice { flex: 0 0 auto; min-height: 105pdecorationx; padding: 23px 28px 18px; border-radius: 34px 34px 0 0; background: var(--bubble); color: #d9ded6; font-size: 16px; line-height: 1.55; box-shadow: 0 -5px 18px #0002; z-index: 2; }
-.notice a { color: #a9c99d; text-decoration: underline; text-underline-offset: 2px; }
-@media(max-width: 390px) {
-  :root { --bubble-font: 16px; --header-h: 68px; }
-  .topbar { gap: 12px; padding-left: 14px; padding-right: 14px; }
-  .avatar { width: 38px; height: 38px; flex-basis: 38px; }
-  .avatar svg { width: 28px; height: 28px; }
-  .contact-name { font-size: 20px; }
-  .notice { font-size: 15px; padding-left: 22px; padding-right: 22px; }
-}
-@media (min-width: 431px) { .phone { width: 100%; max-width: none; } }
-.message-group, .message, .message p { min-width: 0; }
-.message-group { width: min(88%, 430px); }
-.message-group .message { height: auto; overflow: visible; overflow-wrap: anywhere; }
-.message p { white-space: normal; overflow-wrap: break-word; word-break: normal; }
-.demo-watermark { position: fixed; z-index: 20; top: max(8px, env(safe-area-inset-top)); right: 10px; padding: 5px 9px; border: 1px solid #ffca28; border-radius: 5px; background: #17130a; color: #ffda70; font-size: 10px; font-weight: 800; letter-spacing: .8px; pointer-events: none; }
+*{box-sizing:border-box}html,body{margin:0;background:#080a0d}body{font-family:Roboto,Arial,sans-serif} .screen{width:min(100%,430px);min-height:100svh;margin:0 auto;background:#fff;padding:16px 14px 30px} .top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 14px} .top h1{font-size:20px;margin:0} .back{font-size:15px;color:#35a936;cursor:pointer;border:0;background:transparent} .search{width:100%;height:42px;border-radius:10px;border:0;background:#f1f1f1;padding:0 12px;font-size:14px} .msg{display:flex;gap:12px;padding:14px 4px;border-bottom:1px solid #eee;cursor:pointer} .avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:#e8f5e9;color:#2e7d32;display:grid;place-items:center;font-weight:700;font-size:16px} .msg b{font-size:15px} .msg p{margin:4px 0 0;color:#666;font-size:13px;line-height:1.4} .time{margin-left:auto;color:#888;font-size:11px;white-space:nowrap} .empty{padding:30px 10px;text-align:center;color:#666;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
-<main class="phone">
-  <header class="topbar">
-    <div class="back" aria-label="Back"><svg viewBox="0 0 32 32" fill="none"><path d="M19.5 5.5L9 16l10.5 10.5M9.5 16H28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <div class="avatar" aria-label="M-PESA profile"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="7.5" fill="#171b12"/><path d="M10 39c0-8.2 5.8-13 14-13s14 4.8 14 13" fill="#171b12"/></svg></div>
-    <div class="contact-name">MPESA</div>
-    <div class="menu" aria-hidden="true">⋮</div>
-  </header>
-  <section class="messages" aria-label="Message history">
-    <div id="extra-messages"></div>
-
-    <div class="message-time" id="first-time"></div>
-    <article class="message message-one">
-      <p>
-        ULBHS5O3MQ Confirmed. Ksh480.00 sent to ZIIDI on 11/12/26 at 6:49 AM
-        New M-PESA balance is Ksh65,401.01. Transaction cost, Ksh7.00.
-        Amount you can transact within the day is 496,947.00.
-        See all your balances now
-        <a href="#">https://saf.cx/kWQpy</a>.
-      </p>
-      <!-- Tap to load preview added below original content, same bubble -->
-      <div class="tap-preview" role="button" tabindex="0"><span class="tap-icon">↻</span><span class="tap-text">Tap to load preview</span></div>
-    </article>
-
-    <!-- Unread separator for latest auto-populated message - starts as "Unread", then Now / 1 minute ago... -->
-    <div class="message-time second" id="second-time"></div>
-    <div class="message-group">
-      <article class="message message-two">
-        <p id="last-transaction-content">Transaction details will appear here when a demo transaction is available.</p>
-      </article>
-      <div class="sticker-attachment">
-        <!-- STICKER IMAGE LEFT ALONE - NOT CHANGED -->
-        <img src="mpesa-sticker.png" alt="M-PESA sticker" class="custom-sticker">
-      </div>
-    </div>
-    <div class="source">• <a href="#">Safaricom</a></div>
-  </section>
-  <footer class="notice">Sender can't accept replies. Contact them directly. <a href="#">Learn more</a></footer>
+<main class="screen">
+<div class="top"><button class="back" onclick="window.location.assign('/receipt.html')">‹ Back</button><h1>Messages</h1><span></span></div>
+<input class="search" placeholder="Search messages">
+<div id="list"></div>
+<div class="empty" id="empty" hidden>No transaction yet.<br>Go back and complete a transaction first.</div>
 </main>
 <script>
-/* OPTIONAL EXTRA MESSAGES */
-const messages = [
-  "UL8H7K2P9A Confirmed. Ksh90.00 sent to HENRY MUGAI 0712***431 on 12/12/26 at 12:45 PM. New M-PESA balance is Ksh31,910.00. Transaction cost, Ksh0.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H4M8Q2B Confirmed. You have received Ksh3,500.00 from NJERI WANJIKU 0721***492 on 12/12/26 at 12:20 PM. New M-PESA balance is Ksh35,410.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H9R3L6C Confirmed. Ksh2,800.00 sent to BRIAN KIPTOO 0703***621 on 12/12/26 at 11:55 AM. New M-PESA balance is Ksh32,610.00. Transaction cost, Ksh23.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H2T7N5D Confirmed. You have received Ksh2,400.00 from MERCY ATIENO 0791***842 on 12/12/26 at 11:30 AM. New M-PESA balance is Ksh35,010.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H6W4P8E Confirmed. Ksh3,200.00 sent to KEVIN MWANGI 0718***305 on 12/12/26 at 10:55 AM. New M-PESA balance is Ksh31,810.00. Transaction cost, Ksh18.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H3X9J1F Confirmed. You have received Ksh4,000.00 from FAITH CHEBET 0724***618 on 12/12/26 at 10:20 AM. New M-PESA balance is Ksh35,810.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H8B5K3G Confirmed. Ksh2,200.00 sent to SAMUEL OTIENO 0708***517 on 12/12/26 at 9:45 AM. New M-PESA balance is Ksh33,610.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H5C2R7H Confirmed. You have received Ksh3,000.00 from ANN MUTHONI 0726***391 on 12/12/26 at 9:10 AM. New M-PESA balance is Ksh36,610.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H1F6V4J Confirmed. Ksh2,500.00 sent to DAVID OCHIENG 0715***726 on 12/12/26 at 8:35 AM. New M-PESA balance is Ksh34,110.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H7H3D9K Confirmed. You have received Ksh2,700.00 from LYDIA WAMBUI 0795***213 on 12/12/26 at 7:50 AM. New M-PESA balance is Ksh36,810.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6irx",
-  "UL8H4N8S2L Confirmed. Ksh3,800.00 sent to PETER KAMAU 0701***583 on 12/12/26 at 7:10 AM. New M-PESA balance is Ksh33,010.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H9P2Y6M Confirmed. You have received Ksh2,000.00 from GRACE AKINYI 0729***451 on 12/12/26 at 6:20 AM. New M-PESA balance is Ksh35,010.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H3P9R5W Confirmed. Ksh2,600.00 sent to ALICE NYAMBURA 0723***815 on 12/12/26 at 5:58 AM. New  M-PESA balance is Ksh32,600.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H8T4K1N Confirmed. You have received Ksh2,400.00 from MICHAEL OTIENO 0706***394 on 12/12/26 at 6:02 AM. New  M-PESA balance is Ksh35,000.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H5V2L7C Confirmed. Ksh3,100.00 sent to ESTHER WANJIRU 0792***561 on 12/12/26 at 6:05 AM. New  M-PESA balance is Ksh31,900.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H9B6X3H Confirmed. You have received Ksh2,800.00 from COLLINS KIPROTICH 0719***427 on 12/12/26 at 6:08 AM. New  M-PESA balance is Ksh34,700.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H2N7F4Y Confirmed. Ksh2,200.00 sent to PURITY AKINYI 0728***639 on 12/12/26 at 6:11 AM. New  M-PESA balance is Ksh32,500.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H4W8C5Z Confirmed. You have received Ksh3,500.00 from DENNIS MWANGI 0705***218 on 12/12/26 at 6:15 AM. New  M-PESA balance is Ksh36,000.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir"
-];
-
-/* --- Parse "on 12/12/26 at 12:45 PM" --- */
-function parseMpesaDateTime(text) {
-  const m = String(text).match(/on\s+(\d{1,2})\/(\d{1,2})\/(\d{2})\s+at\s+(\d{1,2}):(\d{2})\s*(AM|PM)/i);
-  if (!m) return null;
-  let [, dd, mm, yy, hh, min, ampm] = m;
-  let h = Number(hh) % 12; if (/pm/i.test(ampm)) h += 12;
-  return new Date(2000 + Number(yy), Number(mm) - 1, Number(dd), h, Number(min));
-}
-/* --- Time separator: "Friday • 17:30" if within 7 days, else "Friday 11 Dec • 17:30" like ZIIDI ref --- */
-function formatTimeSeparator(date) {
-  const d = date instanceof Date ? date : new Date(date);
-  if (isNaN(d.getTime())) return "";
-  const weekday = d.toLocaleDateString("en-GB", { weekday: "long" });
-  const time = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  const diffDays = (Date.now() - d.getTime()) / 86400000;
-  if (diffDays < 7 && diffDays >= -1) return `${weekday} • ${time}`;
-  const dayMon = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  return `${weekday} ${dayMon} • ${time}`;
-}
-function formatMessageTime(date) {
-  const diff = Math.max(0, Date.now() - new Date(date).getTime());
-  const mins = Math.floor(diff / 60000), hrs = Math.floor(diff / 3600000), days = Math.floor(diff / 86400000);
-  if (diff < 60000) return "Now";
-  if (mins < 60) return `${mins} ${mins === 1 ? "minute" : "minutes"} ago`;
-  if (hrs < 24) return `${hrs} ${hrs === 1 ? "hour" : "hours"} ago`;
-  return `${days} ${days === 1 ? "day" : "days"} ago`;
-}
-/* --- Tap to load preview element --- */
-function makeTapPreview() {
-  const el = document.createElement("div");
-  el.className = "tap-preview"; el.setAttribute("role", "button"); el.tabIndex = 0;
-  el.innerHTML = `<span class="tap-icon">↻</span><span class="tap-text">Tap to load preview</span>`;
-  const onTap = () => {
-    if (el.dataset.loading) return;
-    el.dataset.loading = "1";
-    el.querySelector(".tap-text").textContent = "Loading...";
-    setTimeout(() => { el.querySelector(".tap-text").textContent = "Tap to load preview"; delete el.dataset.loading; }, 1000);
-  };
-  el.addEventListener("click", onTap);
-  el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } });
-  return el;
-}
-
-const extraMessages = document.getElementById("extra-messages");
-messages.forEach((item, index) => {
-  const text = String(item || "").trim();
-  if (!text) return;
-  const group = document.createElement("div");
-  const timestamp = document.createElement("div");
-  timestamp.className = "message-time";
-  const parsed = parseMpesaDateTime(text);
-  if (parsed) timestamp.textContent = formatTimeSeparator(parsed);
-  const bubble = document.createElement("article");
-  bubble.className = "message " + (index % 2 === 0 ? "wide" : "narrow");
-  const paragraph = document.createElement("p");
-  paragraph.textContent = text;
-  bubble.appendChild(paragraph);
-  // Only where message has a link, like reference images
-  if (/saf\.cx|https?:\/\//i.test(text)) bubble.appendChild(makeTapPreview());
-  group.appendChild(timestamp);
-  group.appendChild(bubble);
-  extraMessages.appendChild(group);
-});
-
-/* --- Last transaction: your code, unchanged --- */
-const storedReceipt = (() => { try { return JSON.parse(sessionStorage.getItem("demoReceipt") || "null"); } catch (_) { return null; } })();
-const lastTransactionContent = document.getElementById("last-transaction-content");
-const lastMessageTime = document.getElementById("second-time");
-let transactionDate = null;
-let unreadStartTime = null; // when Unread first shown
-const formatMoney = value => `Ksh${Number(value || 0).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2})}`;
-const kenyaDate = value => new Intl.DateTimeFormat("en-GB", { timeZone:"Africa/Nairobi", day:"2-digit", month:"2-digit", year:"2-digit" }).format(new Date(value));
-const kenyaTime = value => new Intl.DateTimeFormat("en-US", { timeZone:"Africa/Nairobi", hour:"numeric", minute:"2-digit", hour12:true }).format(new Date(value)).toUpperCase();
-
-/* Unread -> Now -> 1 minute ago... */
-function renderUnreadOrTime() {
-  if (!transactionDate || !unreadStartTime) return;
-  const elapsed = Date.now() - unreadStartTime;
-  if (elapsed < 30000) {
-    // First 30 seconds: Unread with lines, exactly like ZIIDI ref
-    lastMessageTime.innerHTML = "";
-    const wrap = document.createElement("div");
-    wrap.className = "unread-separator";
-    wrap.innerHTML = `<span class="unread-line"></span><span class="unread-text">Unread</span><span class="unread-line"></span>`;
-    lastMessageTime.appendChild(wrap);
-  } else {
-    // After 30s: centred Now / 1 minute ago / 2 minutes ago...
-    lastMessageTime.textContent = formatMessageTime(transactionDate);
-  }
-}
-
-async function loadTransaction() {
-  if (!storedReceipt) {
-    // Fallback so preview still shows Unread logic: use now as latest message time
-    transactionDate = new Date();
-    unreadStartTime = Date.now();
-    renderUnreadOrTime();
-    // First message separator from its own text
-    const firstParsed = parseMpesaDateTime(document.querySelector(".message-one p").textContent);
-    if (firstParsed) document.getElementById("first-time").textContent = formatTimeSeparator(firstParsed);
-    return;
-  }
-  let tx = storedReceipt;
-  if (storedReceipt.transactionId) {
+(async () => {
+  const params = new URLSearchParams(window.location.search);
+  const urlTx = params.get("transactionId");
+  let data = JSON.parse(sessionStorage.getItem("demoReceipt") || localStorage.getItem("demoReceipt") || "null");
+  if (!data && urlTx) {
     try {
-      const response = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(storedReceipt.transactionId)}`, {cache:"no-store"});
-      if (response.ok) tx = {...storedReceipt, ...await response.json()};
-    } catch (_) {}
+      const r = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(urlTx)}`, {cache:"no-store"});
+      if (r.ok) data = await r.json();
+    } catch(_){}
   }
-  const date = new Date(tx.createdAt || tx.transactionDate);
-  if (Number.isNaN(date.getTime())) return;
-  transactionDate = date;
-  unreadStartTime = Date.now(); // Unread starts when message is populated
-
-  // ---- YOUR CODE - REPLACED HERE EXACTLY AS YOU SENT IT ----
-  const reference = String(tx.transactionReference || tx.transactionId || "");
-  const recipient = String(tx.recipientName || tx.name || "").trim();
-  const amount = formatMoney(tx.amount);
-  const balance = "Ksh65,250";
-  const cost = formatMoney(tx.transactionCost ?? 0);
-  const remaining = formatMoney(tx.dailyRemainingLimit ?? tx.amountYouCanTransact ?? 0);
-  const status = tx.status === "Confirmed" || tx.status === "completed" ? "Confirmed" : "Pending";
-  lastTransactionContent.textContent =
-    `${reference} ${status}. ${amount} sent to ${recipient} on ${kenyaDate(date)} at ${kenyaTime(date)}. New M-PESA balance is ${balance}. Transaction cost, ${cost}. Amount you can transact within the day is ${remaining}.`;
-  // ---- END YOUR CODE ----
-
-  lastTransactionContent.style.whiteSpace = "normal";
-  renderUnreadOrTime();
-  sessionStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
-}
-loadTransaction();
-
-/* Update Unread -> Now -> 1 minute ago... every 5s */
-const transactionTimeTimer = window.setInterval(() => { renderUnreadOrTime(); }, 5000);
-window.addEventListener("pagehide", () => window.clearInterval(transactionTimeTimer), {once:true});
-
-/* First message separator from its own date */
-const firstParsed = parseMpesaDateTime(document.querySelector(".message-one p").textContent);
-if (firstParsed) document.getElementById("first-time").textContent = formatTimeSeparator(firstParsed);
+  if (data) { sessionStorage.setItem("demoReceipt", JSON.stringify(data)); localStorage.setItem("demoReceipt", JSON.stringify(data)); }
+  const list = document.getElementById("list");
+  const empty = document.getElementById("empty");
+  if (!data) { empty.hidden = false; return; }
+  const money = n => Number(n).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
+  const name = data.name || "Recipient";
+  const initials = name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  const now = new Date(data.createdAt || data.transactionDate || Date.now());
+  const time = new Intl.DateTimeFormat("en-US", {timeZone:"Africa/Nairobi",hour:"numeric",minute:"2-digit",hour12:true}).format(now);
+  const tx = data.transactionReference || data.transactionId || "";
+  list.innerHTML = `
+    <div class="msg" onclick="window.location.assign('/receipt.html')">
+      <div class="avatar">${initials}</div>
+      <div style="flex:1"><b>MPESA</b><p>- KSH ${money(data.amount)} Payment to ${name}. Transaction ID: ${tx}. Transaction cost: Ksh${money(data.transactionCost || 0)}</p></div>
+      <span class="time">${time}</span>
+    </div>
+    <div class="msg" onclick="window.location.assign('/receipt.html')">
+      <div class="avatar">${initials}</div>
+      <div style="flex:1"><b>${name}</b><p>View Profile - Tap to see receipt for Ksh${money(data.amount)}</p></div>
+      <span class="time">${time}</span>
+    </div>`;
+})();
 </script>
 </body>
 </html>
