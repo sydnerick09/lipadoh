@@ -47,11 +47,11 @@ document.getElementById("notificationAmount").textContent = `- KSH ${money(recei
 document.getElementById("notificationRecipient").textContent = "Payment to " + receiptData.name;
 const doneButton = document.querySelector(".done"); const notification = document.getElementById("transactionNotification"); const dismissButton = document.getElementById("dismissNotification"); const notificationActions = document.querySelector(".notification-actions");
 notificationActions?.addEventListener("click", event => { const action = event.target.closest("span"); if (!action) return; const txt = action.textContent.trim().toLowerCase(); if (txt === "view profile") { localStorage.setItem("demoReceipt", JSON.stringify(receiptData)); sessionStorage.setItem("demoReceipt", JSON.stringify(receiptData)); window.location.href = "/demo.html"; } if (txt === "mark as read") { notification.hidden = true; } });
-let notificationVisible = false, backStateAdded = false;
+let notificationVisible = false, backStateAdded = false, showTimer;
 function showNotification(){ notification.hidden = false; notificationVisible = true; if (!backStateAdded){ history.pushState({transactionNotification:true}, ""); backStateAdded = true; } }
 function dismissNotification(){ if (!notificationVisible) return; notification.hidden = true; notificationVisible = false; if (backStateAdded){ backStateAdded = false; history.back(); } }
-// INSTANT - NO 3 SECOND WAIT
-doneButton.addEventListener("click", () => { showNotification(); });
+// POP-UP = 3 SECONDS, THEN INSTANT AFTER THAT
+doneButton.addEventListener("click", () => { window.clearTimeout(showTimer); showTimer = window.setTimeout(showNotification, 3000); });
 dismissButton.addEventListener("click", dismissNotification);
 window.addEventListener("popstate", () => { if (notificationVisible){ notification.hidden = true; notificationVisible = false; backStateAdded = false; } });
 })();
