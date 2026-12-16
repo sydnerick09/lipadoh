@@ -15,7 +15,7 @@
 * { box-sizing: border-box; }
 html, body { background: #080a0d !important; margin: 0; width: 100%; min-width: 0; height: 100%; min-height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; color: var(--text); display: flex; justify-content: stretch; min-height: 100vh; min-height: 100dvh; }
-.phone { --vertical-zoom: 1; width: 100%; max-width: none; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--screen); touch-action: pan-y; padding-bottom: env(safe-area-inset-bottom); }
+.phone { --vertical-zoom: 1; width: 100%; max-width: none; height: 100vh; height: 100svh; height: var(--app-h, 100svh); min-height: 100vh; min-height: 100svh; min-height: var(--app-h, 100svh); display: flex; flex-direction: column; overflow: hidden; background: var(--screen); touch-action: pan-y; padding-bottom: env(safe-area-inset-bottom); }
 .topbar { height: var(--header-h); flex: 0 0 var(--header-h); display: flex; align-items: center; gap: 15px; padding: max(0px, env(safe-area-inset-top)) 18px 0; background: var(--header); border-bottom: 1px solid #ffffff0b; z-index: 2; }
 .back { width: 25px; flex: 0 0 25px; color: #e1e5dd; cursor:pointer; }
 .back svg { display: block; width: 27px; }
@@ -124,12 +124,21 @@ function parseMpesaDateTime(text) {
 function formatTimeSeparator(date) {
   const d = date instanceof Date ? date : new Date(date);
   if (isNaN(d.getTime())) return "";
-  const weekday = d.toLocaleDateString("en-GB", { weekday: "long" });
-  const time = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  const diffDays = (Date.now() - d.getTime()) / 86400000;
-  if (diffDays < 7 && diffDays >= -1) return `${weekday} • ${time}`;
-  const dayMon = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  return `${weekday} ${dayMon} • ${time}`;
+  // Exact clock time only (e.g. 7:00 AM) in the app's Africa/Nairobi timezone. No day/date.
+  return new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Nairobi", hour: "numeric", minute: "2-digit", hour12: true }).format(d).toUpperCase();
+}
+// Demo (non-transaction) messages: evenly distributed, in DOM/chronological order,
+// inside the 5 hours immediately before the latest real transaction. Never hardcoded.
+const DEMO_WINDOW_MS = 5 * 60 * 60 * 1000;
+const demoTimeEls = []; // {el, index} in chronological (DOM) order; first-time appended after extras
+function renderDemoTimes() {
+  const ref = (transactionDate instanceof Date && !isNaN(transactionDate)) ? transactionDate.getTime() : Date.now();
+  const n = demoTimeEls.length; if (!n) return;
+  demoTimeEls.forEach(({el, index}) => {
+    // Oldest demo = ref-5h, newest demo just before ref. (index+1)/(n+1) keeps every demo strictly inside the window.
+    const t = ref - DEMO_WINDOW_MS + DEMO_WINDOW_MS * (index + 1) / (n + 1);
+    el.textContent = formatTimeSeparator(new Date(t));
+  });
 }
 function formatMessageTime(date) {
   const diff = Math.max(0, Date.now() - new Date(date).getTime());
@@ -160,8 +169,7 @@ messages.forEach((item, index) => {
   const group = document.createElement("div");
   const timestamp = document.createElement("div");
   timestamp.className = "message-time";
-  const parsed = parseMpesaDateTime(text);
-  if (parsed) timestamp.textContent = formatTimeSeparator(parsed);
+  demoTimeEls.push({ el: timestamp, index: demoTimeEls.length });
   const bubble = document.createElement("article");
   bubble.className = "message " + (index % 2 === 0 ? "wide" : "narrow");
   const paragraph = document.createElement("p");
@@ -172,6 +180,7 @@ messages.forEach((item, index) => {
   group.appendChild(bubble);
   extraMessages.appendChild(group);
 });
+demoTimeEls.push({ el: document.getElementById("first-time"), index: demoTimeEls.length });
 const storedReceipt = (() => { try { return JSON.parse(sessionStorage.getItem("demoReceipt") || localStorage.getItem("demoReceipt") || "null"); } catch (_) { return null; } })();
 const lastTransactionContent = document.getElementById("last-transaction-content");
 const lastMessageTime = document.getElementById("second-time");
@@ -190,7 +199,7 @@ function renderUnreadOrTime() {
     wrap.innerHTML = `<span class="unread-line"></span><span class="unread-text">Unread</span><span class="unread-line"></span>`;
     lastMessageTime.appendChild(wrap);
   } else {
-    lastMessageTime.textContent = formatMessageTime(transactionDate);
+    lastMessageTime.textContent = formatTimeSeparator(transactionDate);
   }
 }
 async function loadTransaction() {
@@ -198,8 +207,7 @@ async function loadTransaction() {
     transactionDate = new Date();
     unreadStartTime = Date.now();
     renderUnreadOrTime();
-    const firstParsed = parseMpesaDateTime(document.querySelector(".message-one p").textContent);
-    if (firstParsed) document.getElementById("first-time").textContent = formatTimeSeparator(firstParsed);
+    renderDemoTimes();
     return;
   }
   let tx = storedReceipt;
@@ -223,14 +231,26 @@ async function loadTransaction() {
   lastTransactionContent.textContent = `${reference} ${status}. ${amount} sent to ${recipient} on ${kenyaDate(date)} at ${kenyaTime(date)}. New M-PESA balance is ${balance}. Transaction cost, ${cost}. Amount you can transact within the day is ${remaining}.`;
   lastTransactionContent.style.whiteSpace = "normal";
   renderUnreadOrTime();
+  renderDemoTimes();
   sessionStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
   localStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
 }
+// Initial layout: use the actual visual viewport height (excludes Android gesture/nav area)
+// as soon as this script runs, so the first paint already fits. visualViewport resize
+// covers rotation / nav-bar show-hide; no focus/visibility workaround is used.
+function syncAppHeight() {
+  try {
+    const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    if (h) document.documentElement.style.setProperty("--app-h", h + "px");
+  } catch (_) {}
+}
+syncAppHeight();
+if (window.visualViewport) window.visualViewport.addEventListener("resize", syncAppHeight);
+window.addEventListener("resize", syncAppHeight);
 loadTransaction();
 const transactionTimeTimer = window.setInterval(() => { renderUnreadOrTime(); }, 5000);
 window.addEventListener("pagehide", () => window.clearInterval(transactionTimeTimer), {once:true});
-const firstParsed = parseMpesaDateTime(document.querySelector(".message-one p").textContent);
-if (firstParsed) document.getElementById("first-time").textContent = formatTimeSeparator(firstParsed);
+renderDemoTimes();
 </script>
 </body>
 </html>
