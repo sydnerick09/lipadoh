@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
   <title>Pochi la Biashara — GWENO</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -698,7 +698,7 @@
     }
   </style>
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#218a2e">
   <link rel="apple-touch-icon" href="/icons/gweno-192.png">
   <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </head>
@@ -902,10 +902,12 @@
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Could not save transaction details.");
-        if (!result.transactionId) throw new Error("The backend did not return a saved transaction reference.");
-        // Store only the server-issued ID. receipt.html reloads the persisted record
-        // before showing any transaction details or status.
-        sessionStorage.setItem("demoReceipt", JSON.stringify({ transactionId: result.transactionId }));
+        payload.transactionId = result.transactionId;
+        payload.createdAt = result.createdAt || new Date().toISOString();
+        payload.name = result.name || payload.name;
+        payload.transactionCost = Number(result.transactionCost ?? payload.transactionCost);
+        payload.amount = Number(result.amount ?? payload.amount);
+        sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
         window.location.assign(new URL("receipt.html", window.location.href).href);
       } catch (error) {
         phoneMessage.textContent = error.message || "Unable to continue. Please try again.";
