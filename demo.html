@@ -15,7 +15,7 @@
 * { box-sizing: border-box; }
 html, body { background: #080a0d !important; margin: 0; width: 100%; min-width: 0; height: 100%; min-height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; color: var(--text); display: flex; justify-content: stretch; min-height: 100vh; min-height: 100dvh; }
-.phone { --vertical-zoom: 1; width: 100%; max-width: none; height: 100vh; height: 100svh; height: var(--app-h, 100svh); min-height: 100vh; min-height: 100svh; min-height: var(--app-h, 100svh); display: flex; flex-direction: column; overflow: hidden; background: var(--screen); touch-action: pan-y; padding-bottom: env(safe-area-inset-bottom); }
+.phone { --vertical-zoom: 1; width: 100%; max-width: none; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--screen); touch-action: pan-y; padding-bottom: env(safe-area-inset-bottom); }
 .topbar { height: var(--header-h); flex: 0 0 var(--header-h); display: flex; align-items: center; gap: 15px; padding: max(0px, env(safe-area-inset-top)) 18px 0; background: var(--header); border-bottom: 1px solid #ffffff0b; z-index: 2; }
 .back { width: 25px; flex: 0 0 25px; color: #e1e5dd; cursor:pointer; }
 .back svg { display: block; width: 27px; }
@@ -124,21 +124,7 @@ function parseMpesaDateTime(text) {
 function formatTimeSeparator(date) {
   const d = date instanceof Date ? date : new Date(date);
   if (isNaN(d.getTime())) return "";
-  // Exact clock time only (e.g. 7:00 AM) in the app's Africa/Nairobi timezone. No day/date.
   return new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Nairobi", hour: "numeric", minute: "2-digit", hour12: true }).format(d).toUpperCase();
-}
-// Demo (non-transaction) messages: evenly distributed, in DOM/chronological order,
-// inside the 5 hours immediately before the latest real transaction. Never hardcoded.
-const DEMO_WINDOW_MS = 5 * 60 * 60 * 1000;
-const demoTimeEls = []; // {el, index} in chronological (DOM) order; first-time appended after extras
-function renderDemoTimes() {
-  const ref = (transactionDate instanceof Date && !isNaN(transactionDate)) ? transactionDate.getTime() : Date.now();
-  const n = demoTimeEls.length; if (!n) return;
-  demoTimeEls.forEach(({el, index}) => {
-    // Oldest demo = ref-5h, newest demo just before ref. (index+1)/(n+1) keeps every demo strictly inside the window.
-    const t = ref - DEMO_WINDOW_MS + DEMO_WINDOW_MS * (index + 1) / (n + 1);
-    el.textContent = formatTimeSeparator(new Date(t));
-  });
 }
 function formatMessageTime(date) {
   const diff = Math.max(0, Date.now() - new Date(date).getTime());
@@ -147,6 +133,56 @@ function formatMessageTime(date) {
   if (mins < 60) return `${mins} ${mins === 1 ? "minute" : "minutes"} ago`;
   if (hrs < 24) return `${hrs} ${hrs === 1 ? "hour" : "hours"} ago`;
   return `${days} ${days === 1 ? "day" : "days"} ago`;
+}
+
+// ---- Synchronized timestamps (single source of truth) ----
+// Every message gets ONE fixed offset from the reference moment.
+// separator label AND the "on DD/MM/YY at H:MM AM/PM" inside its bubble are
+// both derived from that same instant, so they can never disagree.
+// Reference = latest real transaction when one exists (it is ~now when just
+// created in the admin panel), otherwise the current system time.
+// Demo offsets: oldest = 5h ago, newest demo = 15 min before the reference,
+// evenly spaced, in DOM order (top = oldest). Last (real) transaction = offset 0.
+const DEMO_WINDOW_MS = 5 * 60 * 60 * 1000;
+const DEMO_NEWEST_OFFSET_MS = 15 * 60 * 1000;
+const demoItems = []; // {sepEl, getText, setText, template, offsetMs}
+const kenyaDateTimeParts = (d) => {
+  const date = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", day: "2-digit", month: "2-digit", year: "2-digit" }).format(d);
+  const time = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Nairobi", hour: "numeric", minute: "2-digit", hour12: true }).format(d).toUpperCase();
+  return { date, time };
+};
+function applySyncedTime(item, refMs) {
+  const t = new Date(refMs - item.offsetMs);
+  const label = formatTimeSeparator(t);
+  if (item.sepEl && item.sepEl.textContent !== label) item.sepEl.textContent = label;
+  if (item.setText) {
+    const { date, time } = kenyaDateTimeParts(t);
+    // Replace ONLY the date/time inside the bubble text; all other wording, amounts, links untouched.
+    const next = item.template.replace(/on\s+\d{1,2}\/\d{1,2}\/\d{2}\s+at\s+\d{1,2}:\d{2}\s*(?:AM|PM)/i, `on ${date} at ${time}`);
+    if (next !== item.currentText) { item.setText(next); item.currentText = next; }
+  }
+}
+function syncAllTimes() {
+  const now = Date.now();
+  // Anchor demo messages to the real transaction when it exists (so they stay
+  // before it), otherwise to now. A just-created transaction is ~now, so the
+  // window is the rolling 5h before the current time in normal use.
+  const refMs = (transactionDate instanceof Date && !isNaN(transactionDate) && transactionDate.getTime() <= now)
+    ? transactionDate.getTime() : now;
+  demoItems.forEach(item => applySyncedTime(item, refMs));
+  // The real transaction bubble already renders its own exact time from
+  // transactionDate (kenyaDate/kenyaTime in loadTransaction) and its separator
+  // via renderUnreadOrTime(); its stored record is never rewritten.
+}
+function registerDemoItem(sepEl, getText, setText, template) {
+  demoItems.push({ sepEl, getText, setText, template, currentText: template, offsetMs: 0 });
+}
+function assignDemoOffsets() {
+  const n = demoItems.length; if (!n) return;
+  demoItems.forEach((item, i) => {
+    item.offsetMs = n === 1 ? DEMO_WINDOW_MS
+      : DEMO_WINDOW_MS - (DEMO_WINDOW_MS - DEMO_NEWEST_OFFSET_MS) * i / (n - 1);
+  });
 }
 function makeTapPreview() {
   const el = document.createElement("div");
@@ -169,18 +205,31 @@ messages.forEach((item, index) => {
   const group = document.createElement("div");
   const timestamp = document.createElement("div");
   timestamp.className = "message-time";
-  demoTimeEls.push({ el: timestamp, index: demoTimeEls.length });
   const bubble = document.createElement("article");
   bubble.className = "message " + (index % 2 === 0 ? "wide" : "narrow");
   const paragraph = document.createElement("p");
   paragraph.textContent = text;
   bubble.appendChild(paragraph);
+  registerDemoItem(timestamp, () => paragraph.textContent, v => { paragraph.textContent = v; }, text);
   if (/saf\.cx|https?:\/\//i.test(text)) bubble.appendChild(makeTapPreview());
   group.appendChild(timestamp);
   group.appendChild(bubble);
   extraMessages.appendChild(group);
 });
-demoTimeEls.push({ el: document.getElementById("first-time"), index: demoTimeEls.length });
+// Static bubble: capture its text nodes so the link element is never rebuilt.
+(() => {
+  const para = document.querySelector(".message-one p");
+  const sepEl = document.getElementById("first-time");
+  if (!para || !sepEl) return;
+  const textNodes = [...para.childNodes].filter(n => n.nodeType === 3);
+  const template = textNodes.map(n => n.textContent).join("\u0000");
+  const setText = (v) => { const parts = v.split("\u0000"); textNodes.forEach((n, i) => { if (parts[i] !== undefined) n.textContent = parts[i]; }); };
+  // Apply the date/time replacement across the joined template, then split back.
+  const item = { sepEl, template, currentText: template, offsetMs: 0,
+    setText: (v) => { const parts = v.split("\u0000"); textNodes.forEach((n, i) => { if (parts[i] !== undefined) n.textContent = parts[i]; }); } };
+  // Wrap: applySyncedTime calls item.setText(next) where next is the joined template with date/time replaced.
+  demoItems.push(item);
+})();
 const storedReceipt = (() => { try { return JSON.parse(sessionStorage.getItem("demoReceipt") || localStorage.getItem("demoReceipt") || "null"); } catch (_) { return null; } })();
 const lastTransactionContent = document.getElementById("last-transaction-content");
 const lastMessageTime = document.getElementById("second-time");
@@ -206,9 +255,8 @@ async function loadTransaction() {
   if (!storedReceipt) {
     transactionDate = new Date();
     unreadStartTime = Date.now();
-    renderUnreadOrTime();
-    renderDemoTimes();
-    return;
+    renderUnreadOrTime(); assignDemoOffsets(); syncAllTimes();
+        return;
   }
   let tx = storedReceipt;
   if (storedReceipt.transactionId) {
@@ -231,26 +279,14 @@ async function loadTransaction() {
   lastTransactionContent.textContent = `${reference} ${status}. ${amount} sent to ${recipient} on ${kenyaDate(date)} at ${kenyaTime(date)}. New M-PESA balance is ${balance}. Transaction cost, ${cost}. Amount you can transact within the day is ${remaining}.`;
   lastTransactionContent.style.whiteSpace = "normal";
   renderUnreadOrTime();
-  renderDemoTimes();
+  assignDemoOffsets(); syncAllTimes();
   sessionStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
   localStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
 }
-// Initial layout: use the actual visual viewport height (excludes Android gesture/nav area)
-// as soon as this script runs, so the first paint already fits. visualViewport resize
-// covers rotation / nav-bar show-hide; no focus/visibility workaround is used.
-function syncAppHeight() {
-  try {
-    const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-    if (h) document.documentElement.style.setProperty("--app-h", h + "px");
-  } catch (_) {}
-}
-syncAppHeight();
-if (window.visualViewport) window.visualViewport.addEventListener("resize", syncAppHeight);
-window.addEventListener("resize", syncAppHeight);
+assignDemoOffsets(); syncAllTimes();
 loadTransaction();
-const transactionTimeTimer = window.setInterval(() => { renderUnreadOrTime(); }, 5000);
+const transactionTimeTimer = window.setInterval(() => { renderUnreadOrTime(); syncAllTimes(); }, 5000);
 window.addEventListener("pagehide", () => window.clearInterval(transactionTimeTimer), {once:true});
-renderDemoTimes();
 </script>
 </body>
 </html>
