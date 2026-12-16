@@ -16,44 +16,91 @@
 <body>
 <main class="screen">
 <header class="topbar"><div class="close"><span class="cross"></span></div><div class="share"><span>Share Details</span></div></header>
-<section class="receipt"><div class="party">🎉</div><h1 class="success">Your transaction was successful.</h1><p class="date" id="receiptDate"></p><p class="amount" id="receiptAmount"></p><p class="cost" id="receiptCost">Transaction cost: Ksh 0.01</p><div class="transaction"><span id="transactionId"></span><span>Copy</span></div><div class="recipient"><p class="sendto">Send to</p><div class="person"><div class="initials" id="recipientInitials"></div><div class="details"><div id="receiptName"></div><div><span id="receiptIdentifierLabel">Phone number:</span> <span id="receiptPhone"></span></div><div id="receiptAccountRow" hidden>Account number: <span id="receiptAccount"></span></div></div></div></div></section>
-<section class="actions"><div class="action"><div>Add to<br>favourites</div></div><div class="action"><div>Download<br>receipt</div></div></section>
+<section class="receipt"><div class="party">🎉</div><h1 class="success" id="receiptStatus">Retrieving transaction…</h1><p id="receiptNotice" role="status" style="font-size:12px;color:#8a6500;line-height:1.5"></p><p class="date" id="receiptDate"></p><p class="amount" id="receiptAmount"></p><p class="cost" id="receiptCost">Transaction cost: Ksh 0.01</p><div class="transaction"><span id="transactionId"></span><span>Copy</span></div><div class="recipient"><p class="sendto">Send to</p><div class="person"><div class="initials" id="recipientInitials"></div><div class="details"><div id="receiptName"></div><div>Sender: <span id="receiptSender">Not provided</span></div><div><span id="receiptIdentifierLabel">Phone number:</span> <span id="receiptPhone"></span></div><div id="receiptAccountRow" hidden>Account number: <span id="receiptAccount"></span></div></div></div></div></section>
+<section class="actions"><button class="action" id="addFavorite" type="button" style="border:0;background:transparent;cursor:pointer">Add to<br>favourites</button><button class="action" id="downloadReceipt" type="button" style="border:0;background:transparent;cursor:pointer">Download<br>receipt</button></section>
 <button class="done" type="button">Done</button><div class="nav-bar"></div>
 </main>
 <div class="notification-overlay" id="transactionNotification" hidden><section class="notification-card"><div class="notification-head"><span class="truecaller-word">truecaller</span><span class="notification-time" id="notificationTime">SMS 9:30 AM</span><button class="notification-close" id="dismissNotification" type="button">×</button></div><div class="notification-content"><div class="notification-app"><span class="mpesa-mark">M-PESA</span><span>MPESA</span></div><div class="notification-amount" id="notificationAmount"></div><div class="notification-recipient" id="notificationRecipient"></div></div><div class="notification-actions"><span>Mark as read</span><span>View Profile</span></div></section></div>
 <script>
 (async () => {
-let receiptData = JSON.parse(sessionStorage.getItem("demoReceipt") || localStorage.getItem("demoReceipt") || "null");
-if (!receiptData) { window.location.replace("index.html"); return; }
-if (receiptData.transactionId) {
-try { const r = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(receiptData.transactionId)}`, {cache:"no-store"}); if (r.ok) receiptData = {...receiptData, ...await r.json()}; } catch(_){}
-sessionStorage.setItem("demoReceipt", JSON.stringify(receiptData)); localStorage.setItem("demoReceipt", JSON.stringify(receiptData));
-}
-const money = n => Number(n).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
-const now = new Date(receiptData.createdAt || receiptData.transactionDate);
-const datePart = new Intl.DateTimeFormat("en-GB", {timeZone:"Africa/Nairobi",day:"2-digit",month:"2-digit",year:"2-digit"}).format(now);
-const timePart = new Intl.DateTimeFormat("en-US", {timeZone:"Africa/Nairobi",hour:"numeric",minute:"2-digit",hour12:true}).format(now).toUpperCase();
-document.getElementById("receiptDate").textContent = `${datePart} / ${timePart}`;
-document.getElementById("receiptAmount").textContent = `Ksh${money(receiptData.amount)}`;
-document.getElementById("receiptCost").textContent = `Transaction cost: Ksh${money(Math.max(0, Number(receiptData.transactionCost || 0)))}`;
-document.getElementById("transactionId").textContent = "ID: " + (receiptData.transactionReference || receiptData.transactionId || "");
-document.getElementById("receiptName").textContent = receiptData.name;
-document.getElementById("receiptPhone").textContent = receiptData.phone || receiptData.identifier || "";
-document.getElementById("receiptIdentifierLabel").textContent = {"Send Money":"Phone number:","Buy Goods":"Till number:","Paybill":"Paybill number:"}[receiptData.service] || "Phone number:";
-if (receiptData.account) { document.getElementById("receiptAccount").textContent = receiptData.account; document.getElementById("receiptAccountRow").hidden = false; }
-const rn = String(receiptData.name || "Recipient").trim(); document.getElementById("recipientInitials").textContent = rn.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
-document.getElementById("notificationTime").textContent = timePart;
-document.getElementById("notificationAmount").textContent = `- KSH ${money(receiptData.amount)}`;
-document.getElementById("notificationRecipient").textContent = "Payment to " + receiptData.name;
-const doneButton = document.querySelector(".done"); const notification = document.getElementById("transactionNotification"); const dismissButton = document.getElementById("dismissNotification"); const notificationActions = document.querySelector(".notification-actions");
-notificationActions?.addEventListener("click", event => { const action = event.target.closest("span"); if (!action) return; const txt = action.textContent.trim().toLowerCase(); if (txt === "view profile") { localStorage.setItem("demoReceipt", JSON.stringify(receiptData)); sessionStorage.setItem("demoReceipt", JSON.stringify(receiptData)); window.location.href = "/demo.html"; } if (txt === "mark as read") { notification.hidden = true; } });
-let notificationVisible = false, backStateAdded = false, showTimer;
-function showNotification(){ notification.hidden = false; notificationVisible = true; if (!backStateAdded){ history.pushState({transactionNotification:true}, ""); backStateAdded = true; } }
-function dismissNotification(){ if (!notificationVisible) return; notification.hidden = true; notificationVisible = false; if (backStateAdded){ backStateAdded = false; history.back(); } }
-// POP-UP = 3 SECONDS, THEN INSTANT AFTER THAT
-doneButton.addEventListener("click", () => { window.clearTimeout(showTimer); showTimer = window.setTimeout(showNotification, 3000); });
-dismissButton.addEventListener("click", dismissNotification);
-window.addEventListener("popstate", () => { if (notificationVisible){ notification.hidden = true; notificationVisible = false; backStateAdded = false; } });
+  const statusEl = document.getElementById("receiptStatus");
+  const noticeEl = document.getElementById("receiptNotice");
+  const money = value => Number(value).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
+  let receiptData;
+  try {
+    const stored = JSON.parse(sessionStorage.getItem("demoReceipt") || localStorage.getItem("demoReceipt") || "null");
+    const id = stored?.transactionId;
+    if (!id) throw new Error("No saved transaction reference was provided.");
+    const response = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(id)}`, {cache:"no-store"});
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "The saved transaction could not be retrieved.");
+    if (!result.transactionId || result.transactionId !== id) throw new Error("The backend returned an invalid transaction record.");
+    receiptData = result;
+  } catch (error) {
+    statusEl.textContent = "Transaction details unavailable";
+    noticeEl.textContent = error.message || "Please return to the payment page and try again.";
+    document.querySelector(".receipt").setAttribute("aria-busy", "false");
+    document.querySelector(".done").disabled = true;
+    document.querySelector(".actions").hidden = true;
+    return;
+  }
+
+  const stamp = new Date(receiptData.createdAt);
+  if (!Number.isFinite(stamp.getTime())) {
+    statusEl.textContent = "Transaction details unavailable";
+    noticeEl.textContent = "The backend record has no valid transaction date.";
+    document.querySelector(".done").disabled = true;
+    document.querySelector(".actions").hidden = true;
+    return;
+  }
+  const datePart = new Intl.DateTimeFormat("en-GB", {timeZone:"Africa/Nairobi",day:"2-digit",month:"2-digit",year:"2-digit"}).format(stamp);
+  const timePart = new Intl.DateTimeFormat("en-US", {timeZone:"Africa/Nairobi",hour:"numeric",minute:"2-digit",hour12:true}).format(stamp).toUpperCase();
+  const confirmed = receiptData.status === "Confirmed";
+  const failed = receiptData.status === "Failed";
+  statusEl.textContent = confirmed ? "Your transaction was successful." : failed ? "Transaction failed" : "Demo transaction recorded";
+  noticeEl.textContent = receiptData.isDemo ? "DEMO ONLY — this record does not initiate or verify an M-PESA payment and is not proof of payment." : "";
+  document.getElementById("receiptDate").textContent = `${datePart} / ${timePart}`;
+  document.getElementById("receiptAmount").textContent = `Ksh ${money(receiptData.amount)}`;
+  document.getElementById("receiptCost").textContent = `Transaction cost: Ksh ${money(Math.max(0, Number(receiptData.transactionCost || 0)))}`;
+  document.getElementById("transactionId").textContent = "ID: " + (receiptData.transactionReference || receiptData.transactionId);
+  document.getElementById("receiptName").textContent = receiptData.recipientName || receiptData.name || "Not provided by backend";
+  document.getElementById("receiptSender").textContent = receiptData.senderName || "Not provided by backend";
+  document.getElementById("receiptPhone").textContent = receiptData.recipientPhone || receiptData.identifier || "Not provided by backend";
+  document.getElementById("receiptIdentifierLabel").textContent = {"Send Money":"Phone number:","Pochi la Biashara":"Phone number:","Buy Goods":"Till number:","Paybill":"Paybill number:"}[receiptData.service] || "Identifier:";
+  if (receiptData.account) { document.getElementById("receiptAccount").textContent = receiptData.account; document.getElementById("receiptAccountRow").hidden = false; }
+  const recipient = String(receiptData.recipientName || receiptData.name || "").trim();
+  document.getElementById("recipientInitials").textContent = recipient ? recipient.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase() : "—";
+  document.getElementById("notificationTime").textContent = timePart;
+  document.getElementById("notificationAmount").textContent = `- KSH ${money(receiptData.amount)}`;
+  document.getElementById("notificationRecipient").textContent = "Payment to " + (receiptData.recipientName || receiptData.name || "recipient");
+  sessionStorage.setItem("demoReceipt", JSON.stringify({transactionId:receiptData.transactionId}));
+
+  document.getElementById("addFavorite").addEventListener("click", () => {
+    const key = "gwenoFavoriteRecipients";
+    const favorites = JSON.parse(localStorage.getItem(key) || "[]");
+    const item = {name:receiptData.recipientName || receiptData.name || "", phone:receiptData.recipientPhone || receiptData.identifier || ""};
+    if (!favorites.some(x => x.phone === item.phone && item.phone)) favorites.push(item);
+    localStorage.setItem(key, JSON.stringify(favorites));
+    document.getElementById("addFavorite").textContent = "Added to favourites";
+  });
+  document.getElementById("downloadReceipt").addEventListener("click", () => window.print());
+
+  const doneButton = document.querySelector(".done");
+  const notification = document.getElementById("transactionNotification");
+  const dismissButton = document.getElementById("dismissNotification");
+  const notificationActions = document.querySelector(".notification-actions");
+  notificationActions?.addEventListener("click", event => {
+    const action = event.target.closest("span"); if (!action) return;
+    const txt = action.textContent.trim().toLowerCase();
+    if (txt === "view profile") { window.location.href = "/demo.html"; }
+    if (txt === "mark as read") notification.hidden = true;
+  });
+  let notificationVisible = false, backStateAdded = false, showTimer;
+  function showNotification(){ notification.hidden = false; notificationVisible = true; if (!backStateAdded){ history.pushState({transactionNotification:true}, ""); backStateAdded = true; } }
+  function dismissNotification(){ if (!notificationVisible) return; notification.hidden = true; notificationVisible = false; if (backStateAdded){ backStateAdded = false; history.back(); } }
+  doneButton.addEventListener("click", () => { if (receiptData.status === "Failed") return; window.clearTimeout(showTimer); showTimer = window.setTimeout(showNotification, 3000); });
+  dismissButton.addEventListener("click", dismissNotification);
+  window.addEventListener("popstate", () => { if (notificationVisible){ notification.hidden = true; notificationVisible = false; backStateAdded = false; } });
 })();
 </script>
 </body>

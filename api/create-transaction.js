@@ -34,7 +34,8 @@ function transactionSnapshot(row, history) {
   const dailyRemainingLimit = Math.max(0, DAILY_LIMIT - dailySpent);
   return {
     transactionId: row.id, transactionReference: row.transaction_reference,
-    status: row.status === "completed" ? "Confirmed" : "Pending",
+    status: row.status === "completed" ? "Confirmed" : row.status === "failed" ? "Failed" : "Demo recorded",
+    senderName: row.sender_name || null, recipientPhone: row.service === "Pochi la Biashara" || row.service === "Send Money" ? row.identifier : null,
     amount: Number(row.amount), name: row.recipient_name, recipientName: row.recipient_name,
     transactionCost: Number(row.transaction_cost || 0), createdAt: stamp,
     transactionDate: stamp, transactionTime: stamp,
@@ -55,6 +56,13 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
     if (req.method === "GET") {
+      if (String(req.query?.latest || "") === "1") {
+        const latestRows = await db("gweno_transactions?select=*&order=created_at.desc&limit=1");
+        const latest = latestRows?.[0];
+        if (!latest?.id) return res.status(404).json({ error: "No backend-generated transaction is available yet." });
+        const snapshot = await getSnapshot(latest.id);
+        return snapshot ? res.status(200).json(snapshot) : res.status(404).json({ error: "Latest transaction could not be retrieved." });
+      }
       const id = String(req.query?.transactionId || "");
       if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: "A valid demo transaction ID is required." });
       const snapshot = await getSnapshot(id);
@@ -83,12 +91,13 @@ module.exports = async (req, res) => {
       identifier_label: String(b.identifierLabel || "").slice(0, 40), identifier: id,
       account_number: service === "Paybill" ? account : null,
       recipient_name: record[cfg.name], amount,
-      transaction_cost: Number(record.transaction_cost || 0), currency: "KES", status: "completed"
+      transaction_cost: Number(record.transaction_cost || 0), currency: "KES", status: "demo"
     };
     const saved = await db("gweno_transactions", { method: "POST", body: JSON.stringify([row]) });
     const created = saved?.[0];
     if (!created?.id) throw new Error("The demonstration transaction could not be saved.");
     const snapshot = await getSnapshot(created.id);
-    return res.status(200).json(snapshot);
+    if (!snapshot) throw new Error("The saved demonstration transaction could not be retrieved.");
+    return res.status(201).json(snapshot);
   } catch (e) { return res.status(500).json({ error: e.message || "Could not save transaction." }); }
 };

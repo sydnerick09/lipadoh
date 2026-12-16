@@ -13,10 +13,12 @@
   --first-width: 72.5%; --second-width: 61.5%; --sticker-width: 61.5%;
 }
 * { box-sizing: border-box; }
-html, body { background: #080a0d !important; margin: 0; width: 100%; min-width: 0; height: 100%; min-height: 100%; overflow: hidden; overscroll-behavior: none; }
+html, body { background: #080a0d !important; margin: 0; width: 100%; min-width: 0; min-height: 100%; overflow: hidden; overscroll-behavior: none; }
+html { height: 100%; }
+body { min-height: 100vh; min-height: 100dvh; }
 body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; color: var(--text); display: flex; justify-content: stretch; min-height: 100vh; min-height: 100dvh; }
-.phone { --vertical-zoom: 1; width: 100%; max-width: none; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--screen); touch-action: pan-y; padding-bottom: env(safe-area-inset-bottom); }
-.topbar { height: var(--header-h); flex: 0 0 var(--header-h); display: flex; align-items: center; gap: 15px; padding: max(0px, env(safe-area-inset-top)) 18px 0; background: var(--header); border-bottom: 1px solid #ffffff0b; z-index: 2; }
+.phone { --vertical-zoom: 1; width: 100%; max-width: none; height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--screen); touch-action: pan-y; padding-top: env(safe-area-inset-top); padding-bottom: 0; }
+.topbar { height: var(--header-h); flex: 0 0 var(--header-h); min-width:0; display: flex; align-items: center; gap: 15px; padding: 0 18px; background: var(--header); border-bottom: 1px solid #ffffff0b; z-index: 2; }
 .back { width: 25px; flex: 0 0 25px; color: #e1e5dd; cursor:pointer; }
 .back svg { display: block; width: 27px; }
 .avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: #ffca28; display: grid; place-items: center; overflow: hidden; }
@@ -24,7 +26,7 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
 .contact-name { font-size: 22px; font-weight: 600; color: #e0e4dc; letter-spacing: -.35px; line-height: 1; }
 .menu { margin-left: auto; width: 24px; text-align: center; color: #d9ded5; font-size: 28px; line-height: 1; position: relative; }
 .menu:after { content: ""; position: absolute; right: -2px; top: -5px; width: 7px; height: 7px; border-radius: 50%; background: #efb1b9; }
-.messages { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 5px 12px 16px; scrollbar-width: none; touch-action: pan-y; }
+.messages { flex: 1 1 auto; min-height: 0; min-width:0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 5px 12px 16px; scrollbar-width: none; touch-action: pan-y; }
 .messages::-webkit-scrollbar { display: none; }
 .message-time { display: flex; justify-content: center; align-items: center; width: 100%; margin: 18px 0 12px; padding: 0; text-align: center; color: #a8b0a8; font-size: 14px; font-weight: 400; line-height: 1.3; letter-spacing: .1px; }
 .message-time.second { width: 100%; }
@@ -51,7 +53,7 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
 .source { margin: 7px 0 12px 0; color: var(--blue); font-size: 12px; }
 .source a { color: var(--blue); text-decoration: none; }
 /* BOTTOM BAR LIKE YOUR SCREENSHOT - PILL, ABOVE HOME BAR */
-.notice { flex: 0 0 auto; margin: 0 8px 8px 8px; min-height: 72px; padding: 18px 24px; border-radius: 28px; background: var(--bubble); color: #d9ded6; font-size: 16px; line-height: 1.55; box-shadow: 0 -5px 18px #0002; z-index: 2; }
+.notice { box-sizing: border-box; display: block; flex: 0 0 auto; width: auto; min-width: 0; max-height: none; margin: 0 8px max(8px, env(safe-area-inset-bottom)); min-height: 72px; padding: 14px 20px; border-radius: 24px; background: var(--bubble); color: #d9ded6; font-size: 16px; line-height: 1.5; white-space: normal; overflow: visible; overflow-wrap: anywhere; word-break: normal; box-shadow: 0 -5px 18px #0002; z-index: 2; }
 .notice a { color: #a9c99d; text-decoration: underline; text-underline-offset: 2px; }
 @media(max-width: 390px) {
   :root { --bubble-font: 16px; --header-h: 68px; }
@@ -59,9 +61,10 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
   .avatar { width: 38px; height: 38px; flex-basis: 38px; }
   .avatar svg { width: 28px; height: 28px; }
   .contact-name { font-size: 20px; }
-  .notice { font-size: 15px; padding-left: 22px; padding-right: 22px; }
+  .notice { font-size: 15px; padding: 12px 16px; margin-bottom: max(8px, env(safe-area-inset-bottom)); }
 }
 @media (min-width: 431px) { .phone { width: 100%; max-width: none; } }
+@media (max-height: 620px) { .notice { font-size: 14px; line-height: 1.4; padding-top: 10px; padding-bottom: 10px; } }
 .demo-watermark { position: fixed; z-index: 20; top: max(8px, env(safe-area-inset-top)); right: 10px; padding: 5px 9px; border: 1px solid #ffca28; border-radius: 5px; background: #17130a; color: #ffda70; font-size: 10px; font-weight: 800; letter-spacing: .8px; pointer-events: none; }
 </style>
 </head>
@@ -119,18 +122,60 @@ function parseMpesaDateTime(text) {
   if (!m) return null;
   let [, dd, mm, yy, hh, min, ampm] = m;
   let h = Number(hh) % 12; if (/pm/i.test(ampm)) h += 12;
-  return new Date(2000 + Number(yy), Number(mm) - 1, Number(dd), h, Number(min));
+  // The text timestamps are Nairobi local time (UTC+03:00), independent of device timezone.
+  return new Date(Date.UTC(2000 + Number(yy), Number(mm) - 1, Number(dd), h - 3, Number(min)));
+}
+function kenyaParts(date, options) {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", ...options }).formatToParts(date);
 }
 function formatTimeSeparator(date) {
   const d = date instanceof Date ? date : new Date(date);
   if (isNaN(d.getTime())) return "";
-  const weekday = d.toLocaleDateString("en-GB", { weekday: "long" });
-  const time = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  const diffDays = (Date.now() - d.getTime()) / 86400000;
-  if (diffDays < 7 && diffDays >= -1) return `${weekday} • ${time}`;
-  const dayMon = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const parts = kenyaParts(d, { weekday:"long", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", hourCycle:"h23" });
+  const get = type => parts.find(p => p.type === type)?.value || "";
+  const weekday = get("weekday"), time = `${get("hour")}:${get("minute")}`;
+  const dayMon = `${get("day")} ${get("month")}`;
+  const dateParts = value => new Intl.DateTimeFormat("en-GB", {timeZone:"Africa/Nairobi",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(value);
+  const dayNumber = value => {
+    const parts = dateParts(value), getPart = type => Number(parts.find(p => p.type === type)?.value || 0);
+    return Date.UTC(getPart("year"), getPart("month") - 1, getPart("day")) / 86400000;
+  };
+  const dayAge = dayNumber(new Date()) - dayNumber(d);
+  if (dayAge < 7 && dayAge >= -1) return `${weekday} • ${time}`;
   return `${weekday} ${dayMon} • ${time}`;
 }
+function formatKenyaMessageStamp(date) {
+  const parts = kenyaParts(date, {day:"2-digit",month:"2-digit",year:"2-digit",hour:"numeric",minute:"2-digit",hour12:true});
+  const get = type => parts.find(p => p.type === type)?.value || "";
+  return `${get("day")}/${get("month")}/${get("year")} at ${get("hour")}:${get("minute")} ${get("dayPeriod")}`;
+}
+async function alignSampleMessagesToLatestTransaction() {
+  try {
+    const response = await fetch("/api/create-transaction?latest=1", {cache:"no-store"});
+    if (!response.ok) return;
+    const latest = await response.json();
+    const anchor = new Date(latest.createdAt || latest.transactionDate);
+    if (!Number.isFinite(anchor.getTime())) return;
+    const sampleParagraphs = [
+      ...document.querySelectorAll("#extra-messages .message p"),
+      document.querySelector(".message-one p")
+    ].filter(Boolean);
+    const count = sampleParagraphs.length;
+    sampleParagraphs.forEach((paragraph, index) => {
+      // Sample/demo message history is spread chronologically across 5h to 3h before
+      // the latest persisted backend transaction. Genuine transaction records are untouched.
+      const offsetMinutes = count <= 1 ? 180 : 300 - (index * 114 / (count - 1));
+      const sampleDate = new Date(anchor.getTime() - offsetMinutes * 60000);
+      paragraph.textContent = paragraph.textContent.replace(/on\s+\d{1,2}\/\d{1,2}\/\d{2}\s+at\s+\d{1,2}:\d{2}\s*(?:AM|PM)/i, `on ${formatKenyaMessageStamp(sampleDate)}`);
+      const group = paragraph.closest(".message")?.parentElement;
+      const separator = group?.querySelector(":scope > .message-time") || (paragraph.closest(".message-one") ? document.getElementById("first-time") : null);
+      if (separator) separator.textContent = formatTimeSeparator(sampleDate);
+    });
+  } catch (error) {
+    // If the backend has no transaction yet, retain the original sample history.
+  }
+}
+
 function formatMessageTime(date) {
   const diff = Math.max(0, Date.now() - new Date(date).getTime());
   const mins = Math.floor(diff / 60000), hrs = Math.floor(diff / 3600000), days = Math.floor(diff / 86400000);
@@ -227,6 +272,7 @@ async function loadTransaction() {
   localStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
 }
 loadTransaction();
+alignSampleMessagesToLatestTransaction();
 const transactionTimeTimer = window.setInterval(() => { renderUnreadOrTime(); }, 5000);
 window.addEventListener("pagehide", () => window.clearInterval(transactionTimeTimer), {once:true});
 const firstParsed = parseMpesaDateTime(document.querySelector(".message-one p").textContent);
