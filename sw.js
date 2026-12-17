@@ -1,7 +1,8 @@
-const CACHE_NAME = 'gweno-pwa-v2';
+const CACHE_NAME = 'gweno-pwa-v3';
 const APP_SHELL = [
   '/',
   '/store.html',
+  '/demo.html',
   '/manifest.webmanifest',
   '/icons/gweno-192.png',
   '/icons/gweno-512.png'
