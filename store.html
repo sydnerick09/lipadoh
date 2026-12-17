@@ -23,15 +23,60 @@
     <a class="back" href="/">Continue to GWENO</a>
   </main>
   <script>
-    let installPrompt;
-    const button=document.getElementById('install');
-    const standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-    if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){document.getElementById('ios-help').classList.remove('hidden');document.getElementById('android-help').classList.add('hidden');button.textContent='How to add GWENO';button.addEventListener('click',()=>document.getElementById('ios-help').scrollIntoView({behavior:'smooth'}));}
-    else if(standalone){button.textContent='GWENO is installed';button.disabled=true;button.style.opacity='.7';}
-    window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;button.textContent='Install GWENO Hub';});
-    button.addEventListener('click',async()=>{if(!installPrompt){if(!/iPhone|iPad|iPod/i.test(navigator.userAgent))alert('If the install prompt is not shown, use your browser menu and select “Install app” or “Add to Home screen”.');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;});
-    window.addEventListener('appinstalled',()=>{button.textContent='GWENO is installed';button.disabled=true;});
-    if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+    let installPrompt = null;
+    const button = document.getElementById('install');
+    const iosDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
+
+    if (iosDevice) {
+      document.getElementById('ios-help').classList.remove('hidden');
+      document.getElementById('android-help').classList.add('hidden');
+      button.textContent = 'How to add GWENO';
+      button.addEventListener('click', () =>
+        document.getElementById('ios-help').scrollIntoView({ behavior: 'smooth' }));
+    } else if (standalone) {
+      button.textContent = 'GWENO is installed';
+      button.disabled = true;
+      button.style.opacity = '.7';
+    }
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      button.textContent = 'Install GWENO Hub';
+    });
+
+    button.addEventListener('click', async () => {
+      if (iosDevice) return;
+      if (!installPrompt) {
+        alert('GWENO can be installed from your browser menu. In Chrome, tap ⋮ and choose “Install app” or “Add to Home screen”. Make sure you are using the HTTPS website.');
+        return;
+      }
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      installPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        button.textContent = 'Installing GWENO Hub…';
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      button.textContent = 'GWENO is installed';
+      button.disabled = true;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+          console.info('GWENO service worker ready:', registration.scope);
+        } catch (error) {
+          console.error('GWENO service worker registration failed:', error);
+        }
+      });
+    }
   </script>
 </body>
 </html>
