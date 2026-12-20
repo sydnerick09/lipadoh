@@ -14,6 +14,20 @@
   message.style.cssText = "margin:7px 2px 0;min-height:18px;font-size:13px;color:#777";
   (idInput.closest(".field") || idInput.parentElement).insertAdjacentElement("afterend", message);
 
+  const hint = document.createElement("p");
+  hint.style.cssText = "margin:5px 2px 0;min-height:17px;font-size:12px;color:#c62828";
+  if (flow === "goods") {
+    hint.textContent = "Till number must contain 5–20 digits.";
+    (idInput.closest(".field") || idInput.parentElement).insertAdjacentElement("afterend", hint);
+    if (accountInput) {
+      const label = document.querySelector(".account-label");
+      if (label) label.textContent = "Account name (Business name)";
+      accountInput.placeholder = "Business name appears here";
+      accountInput.readOnly = true;
+      accountInput.setAttribute("aria-label", "Account name (Business name)");
+    }
+  }
+
   const validId = value => flow === "send" ? /^0[17]\d{8}$/.test(value) : /^\d{5,20}$/.test(value);
   let record = null, requestNo = 0, timer = null;
 
@@ -90,8 +104,13 @@
       if (current !== requestNo) return;
       if (!response.ok) throw new Error(data.error || "Directory lookup failed.");
       record = data.record || null;
-      if (record) setMessage(`Found: ${record.name}`, "#218a2e");
-      else setMessage("No matching business or recipient was found.", "#b3261e");
+      if (record) {
+        setMessage(`Found: ${record.name}`, "#218a2e");
+        if (flow === "goods" && accountInput) accountInput.value = record.name || "";
+      } else {
+        setMessage("No matching business or recipient was found.", "#b3261e");
+        if (flow === "goods" && accountInput) accountInput.value = "";
+      }
     } catch (error) {
       if (current === requestNo) setMessage(error.message || "Directory lookup unavailable.", "#b3261e");
     }
@@ -101,6 +120,7 @@
   function scheduleLookup() {
     requestNo++;
     record = null;
+    if (flow === "goods" && accountInput) accountInput.value = "";
     update();
     clearTimeout(timer);
     setMessage("");
@@ -178,8 +198,8 @@
     const label = document.querySelector(".pay-label");
     if (label) label.textContent = "Enter till number";
     idInput.placeholder = "Enter till number";
-    document.querySelector(".account-label")?.setAttribute("hidden", "");
-    document.querySelector(".account-field")?.setAttribute("hidden", "");
+    document.querySelector(".account-label")?.removeAttribute("hidden");
+    document.querySelector(".account-field")?.removeAttribute("hidden");
     const title = document.querySelector(".page-title");
     if (title) title.textContent = "Buy Goods";
     const tabs = document.querySelectorAll(".tab");

@@ -23,3 +23,17 @@ alter table public.pay_bills add column if not exists transaction_cost numeric(1
 create unique index if not exists buy_goods_till_number_unique_idx on public.buy_goods(till_number);
 create unique index if not exists pay_bills_number_account_unique on public.pay_bills(paybill_number, account_number);
 -- The lookup endpoint uses these columns and the API performs the exact-number/account match.
+
+
+-- Dedicated Pochi la Biashara directory used by the admin panel.
+create table if not exists public.pochi_recipients (
+  id uuid primary key default gen_random_uuid(),
+  phone text not null unique,
+  recipient_name text not null,
+  transaction_cost numeric(12,2) not null default 0 check (transaction_cost >= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (phone ~ '^0[17][0-9]{8}$')
+);
+alter table public.pochi_recipients enable row level security;
+revoke all on public.pochi_recipients from anon, authenticated;

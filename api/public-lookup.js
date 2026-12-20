@@ -33,10 +33,28 @@ module.exports = async (req, res) => {
   if (type === "bill") params.set("account_number", `eq.${account}`);
 
   try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/${config.table}?${params}`, {
+    let response = await fetch(`${SUPABASE_URL}/rest/v1/${config.table}?${params}`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
     });
-    const body = await response.json().catch(() => null);
+    let body = await response.json().catch(() => null);
+
+    // Pochi entries may have been saved in either the dedicated Pochi directory
+    // or the main recipient directory in earlier versions of the admin panel.
+    if (response.ok && type === "pochi" && (!Array.isArray(body) || body.length === 0)) {
+      const fallback = new URLSearchParams({
+        select: "recipient_name,transaction_cost",
+        phone: `eq.${id}`,
+        limit: "1"
+      });
+      response = await fetch(`${SUPABASE_URL}/rest/v1/recipients?${fallback}`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+      });
+      body = await response.json().catch(() => null);
+      if (response.ok && Array.isArray(body) && body.length) {
+        body = body.map(row => ({ recipient_name: row.recipient_name, transaction_cost: row.transaction_cost }));
+        config.name = "recipient_name";
+      }
+    }
     if (!response.ok) {
       console.error("Supabase directory lookup failed:", response.status, body?.message || "");
       return res.status(502).json({ error: "Directory lookup failed. Please try again." });
