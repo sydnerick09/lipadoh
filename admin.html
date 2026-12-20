@@ -28,6 +28,25 @@ td button{background:#b3261e;padding:8px 12px}.note{color:#666;font-size:13px;li
 <p id="loginMessage" role="status"></p>
 </section>
 <div id="dashboard" class="hidden">
+<section class="panel" id="platformBalancePanel">
+<h2>Shared platform balance</h2>
+<p class="note">One central KES balance is shared by all users. Every successful demo transaction deducts the amount plus the fee in the approved fee schedule.</p>
+<div style="font-size:30px;font-weight:700;margin:10px 0" id="platformBalanceValue">KSh 456,233.00</div>
+<p class="note" id="platformBalanceUpdated">Loading balance…</p>
+<form id="platformBalanceForm">
+<label for="platformBalanceAmount">Amount (KES)</label>
+<input id="platformBalanceAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+<button type="button" id="addPlatformBalance">Add balance</button>
+<button type="button" id="setPlatformBalance" style="background:#315b9a">Set balance</button>
+</div>
+<p id="platformBalanceMessage" role="status"></p>
+</form>
+<h3 style="margin:18px 0 8px">Automatic customer fee schedule</h3>
+<div style="overflow-x:auto"><table><thead><tr><th>Amount paid (KES)</th><th>Customer fee (KES)</th></tr></thead><tbody>
+<tr><td>0–200</td><td>Free</td></tr><tr><td>201–500</td><td>7</td></tr><tr><td>501–1,000</td><td>13</td></tr><tr><td>1,001–1,500</td><td>23</td></tr><tr><td>1,501–2,500</td><td>33</td></tr><tr><td>2,501–250,000</td><td>50</td></tr>
+</tbody></table></div>
+</section>
 <section class="panel">
 <div class="top"><h1>Recipient directory</h1><button id="logout" type="button">Sign out</button></div>
 <p class="note">Add a phone number and its recipient name. A matching number on the payment page will show this name. This demo does not process or verify payments.</p>
@@ -60,7 +79,7 @@ async function api(url,options={}) {
   return d;
 }
 async function checkSession(){
- try{const d=await api("/api/admin-session");login.classList.toggle("hidden",!!d.authenticated);dashboard.classList.toggle("hidden",!d.authenticated);if(d.authenticated)loadRecipients();}
+ try{const d=await api("/api/admin-session");login.classList.toggle("hidden",!!d.authenticated);dashboard.classList.toggle("hidden",!d.authenticated);if(d.authenticated){loadRecipients();loadPlatformBalance();}}
  catch{login.classList.remove("hidden");dashboard.classList.add("hidden");}
 }
 document.getElementById("loginForm").addEventListener("submit",async e=>{
@@ -70,6 +89,23 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 });
 document.getElementById("logout").addEventListener("click",async()=>{await fetch("/api/admin-logout",{method:"POST",credentials:"same-origin"});await checkSession();});
 function safe(value){const el=document.createElement("span");el.textContent=value??"";return el.innerHTML;}
+function moneyKES(value){return "KSh "+Number(value||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});}
+async function loadPlatformBalance(){
+ const messageEl=document.getElementById("platformBalanceMessage");
+ try{const d=await api("/api/platform-balance");document.getElementById("platformBalanceValue").textContent=moneyKES(d.balance);document.getElementById("platformBalanceUpdated").textContent=d.updatedAt?"Last updated: "+new Date(d.updatedAt).toLocaleString():"Initial platform balance";}
+ catch(e){messageEl.className="";messageEl.textContent=e.message;}
+}
+async function changePlatformBalance(action){
+ const input=document.getElementById("platformBalanceAmount"), messageEl=document.getElementById("platformBalanceMessage"), amount=Number(input.value);
+ messageEl.className="";messageEl.textContent="";
+ if(!Number.isFinite(amount)||amount<=0){messageEl.textContent="Enter an amount greater than zero.";return;}
+ const buttons=[document.getElementById("addPlatformBalance"),document.getElementById("setPlatformBalance")];buttons.forEach(b=>b.disabled=true);
+ try{const d=await api("/api/platform-balance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,amount})});document.getElementById("platformBalanceValue").textContent=moneyKES(d.balance);document.getElementById("platformBalanceUpdated").textContent="Updated: "+new Date().toLocaleString();messageEl.className="ok";messageEl.textContent=action==="add"?"Amount added successfully.":"Platform balance set successfully.";input.value="";}
+ catch(e){messageEl.textContent=e.message;}
+ finally{buttons.forEach(b=>b.disabled=false);}
+}
+document.getElementById("addPlatformBalance").addEventListener("click",()=>changePlatformBalance("add"));
+document.getElementById("setPlatformBalance").addEventListener("click",()=>changePlatformBalance("set"));
 async function loadRecipients(){
  try{const d=await api("/api/admin-recipients");recipients=d.recipients||[];rows.innerHTML="";
  if(!recipients.length){rows.innerHTML='<tr><td colspan="5">No recipients added yet.</td></tr>';return;}

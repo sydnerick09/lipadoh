@@ -130,6 +130,8 @@
       if (result.name) payload.name = result.name;
       if (result.transactionCost !== undefined) payload.transactionCost = Number(result.transactionCost);
       if (result.amount !== undefined) payload.amount = Number(result.amount);
+      if (result.balanceAfter !== undefined) payload.balanceAfter = Number(result.balanceAfter);
+      if (result.newMpesaBalance !== undefined) payload.newMpesaBalance = Number(result.newMpesaBalance);
       sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
       window.location.replace("/receipt.html");
     } catch (error) {

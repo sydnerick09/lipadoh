@@ -273,7 +273,7 @@ async function loadTransaction() {
   const reference = String(tx.transactionReference || tx.transactionId || "");
   const recipient = String(tx.recipientName || tx.name || "").trim();
   const amount = formatMoney(tx.amount);
-  const balance = "Ksh65,250";
+  const balance = formatMoney(tx.balanceAfter ?? tx.newMpesaBalance ?? 0);
   const cost = formatMoney(tx.transactionCost ?? 0);
   const remaining = formatMoney(tx.dailyRemainingLimit ?? tx.amountYouCanTransact ?? 0);
   const status = tx.status === "Confirmed" || tx.status === "completed" ? "Confirmed" : "Pending";
