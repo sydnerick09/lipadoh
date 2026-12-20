@@ -20,8 +20,9 @@ section{flex-shrink:0}.section-title{display:flex;align-items:center;justify-con
 .continue{width:100%;height:55px;min-height:55px;border:0;border-radius:9px;background:#dedfeb;color:#777;font-size:16px;font-weight:600;margin:0 0 20px;flex-shrink:0}.continue.ready{background:var(--green);color:white}.do-title{font-size:17px;font-weight:700;margin:0 0 14px;flex-shrink:0}.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;flex-shrink:0}.more-card{height:126px;min-width:0;border:0;border-radius:18px;background:#fff;box-shadow:0 10px 17px #0000000d;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:17px 5px 8px;gap:7px;color:#555;font:inherit;font-size:15px;line-height:1.5;text-align:center}.more-card svg{width:32px;height:32px;color:#43a65a;flex-shrink:0}.more-card .pink{color:#d94c83}.ziidi{font-size:12px;font-weight:900;color:#249d55;margin:7px 0 1px}
 @media(max-height:760px){.app{padding-top:4px;padding-bottom:5px}.tabs{margin-bottom:10px}.favourites{margin-bottom:10px}.field{margin-bottom:11px}.balance{margin-bottom:12px}.payment-title{margin-bottom:10px}.methods{margin-bottom:12px}.continue{height:47px;min-height:47px;margin-bottom:12px}.do-title{margin-bottom:9px}.more-card{height:105px;padding-top:11px}}
 @media(max-width:360px){.app{padding-left:11px;padding-right:11px}.favourites{gap:12px}.methods,.more{gap:8px}.method{gap:5px}.method strong{font-size:13px}.method small{font-size:11px}.more-card{font-size:13px}}
+.field:has(#phone.lookup-valid){border-color:#239b36;background:#f0faf1}
 </style></head>
-<body><main class="app">
+<body data-flow="send"><main class="app">
 <header><button class="back" aria-label="Go back" onclick="history.back()">‹</button>Send Money</header>
 <div class="tabs"><button class="active" type="button" data-tab="mobile">Mobile number</button><button type="button" data-tab="pochi">Pochi la Biashara</button></div>
 <section><h2 class="section-title">Favourites <a class="view-all" href="#favourites">View All</a></h2>
@@ -46,12 +47,4 @@ section{flex-shrink:0}.section-title{display:flex;align-items:center;justify-con
 <button class="more-card" type="button"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="7" width="34" height="25" rx="2"/><rect x="7" y="13" width="10" height="12" rx="1"/><circle cx="12" cy="19" r="2"/><path d="M27 35V20m-5 5 5-5 5 5" stroke="#d94c83"/></svg><span>Request<br>Money</span></button>
 <button class="more-card" type="button"><span class="ziidi">ZiiDi</span><span>Invest to<br>ZiiDi</span></button>
 </div></main>
-<script>
-const phone=document.querySelector('#phone'),amount=document.querySelector('#amount'),go=document.querySelector('#continue');
-function validate(){const p=phone.value.replace(/\D/g,'');go.disabled=!(p.length>=9&&Number(amount.value)>0);go.classList.toggle('ready',!go.disabled)}
-phone.addEventListener('input',validate);amount.addEventListener('input',validate);
-document.querySelectorAll('.method').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.method').forEach(x=>{x.classList.remove('selected');x.querySelector('.tick')?.remove()});b.classList.add('selected');if(b.dataset.method==='mpesa'){const t=document.createElement('span');t.className='tick';t.textContent='✓';b.append(t)}}));
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
-document.querySelectorAll('.fav').forEach((b,i)=>b.addEventListener('click',()=>{if(i===0){phone.focus()}else if(b.dataset.number){phone.value=b.dataset.number;validate()}}));
-go.addEventListener('click',()=>{if(!go.disabled)alert('Please confirm the recipient and payment details.')});
-</script></body></html>
+<script src="/payment-flow.js"></script></body></html>

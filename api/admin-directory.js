@@ -17,7 +17,8 @@ function isAdmin(req) {
 
 const TABLES = {
   goods: { table: "buy_goods", id: "till_number", account: false },
-  bill: { table: "pay_bills", id: "paybill_number", account: true }
+  bill: { table: "pay_bills", id: "paybill_number", account: true },
+  pochi: { table: "pochi_recipients", id: "phone", account: false, phone: true }
 };
 
 async function supabase(path, options = {}) {
@@ -64,8 +65,8 @@ module.exports = async (req, res) => {
       const cost = Number(body.transaction_cost);
       const account = String(body.account_number || "").trim();
 
-      if (!/^\d{5,20}$/.test(identifier)) {
-        return res.status(400).json({ error: "Enter a valid 5–20 digit till or paybill number." });
+      if (cfg.phone ? !/^0[17]\d{8}$/.test(identifier) : !/^\d{5,20}$/.test(identifier)) {
+        return res.status(400).json({ error: cfg.phone ? "Enter a valid 10-digit Kenyan phone number." : "Enter a valid 5–20 digit till or paybill number." });
       }
       if (!businessName || businessName.length > 140) {
         return res.status(400).json({ error: "Business name is required (maximum 140 characters)." });
@@ -79,7 +80,7 @@ module.exports = async (req, res) => {
 
       const row = {
         [cfg.id]: identifier,
-        business_name: businessName,
+        ...(cfg.phone ? { recipient_name: businessName } : { business_name: businessName }),
         transaction_cost: cost,
         updated_at: new Date().toISOString()
       };
@@ -96,7 +97,7 @@ module.exports = async (req, res) => {
     if (req.method === "DELETE") {
       const identifier = String(req.query.id || "").replace(/\D/g, "");
       const account = String(req.query.account || "").trim();
-      if (!/^\d{5,20}$/.test(identifier)) {
+      if (cfg.phone ? !/^0[17]\d{8}$/.test(identifier) : !/^\d{5,20}$/.test(identifier)) {
         return res.status(400).json({ error: "Invalid directory number." });
       }
       if (cfg.account && (!account || account.length > 80)) {

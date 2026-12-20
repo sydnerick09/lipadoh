@@ -34,6 +34,21 @@
     });
   }
   syncBalanceVisibility();
+  (async function refreshSharedBalance(){
+    try {
+      const response = await fetch("/api/platform-balance", {cache:"no-store"});
+      if (!response.ok) return;
+      const data = await response.json();
+      const amount = Number(data.balance);
+      if (!Number.isFinite(amount)) return;
+      const formatted = amount.toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
+      balanceNodes.forEach(node => {
+        const label = node.textContent.toLowerCase().includes("available") ? "Available M-PESA balance: Ksh " : "Balance: Ksh ";
+        node.dataset.originalText = label + formatted;
+        node.textContent = localStorage.getItem("gwenoBalancesHidden") === "1" ? "Balance: Ksh ******  - Fuliza: ******" : node.dataset.originalText;
+      });
+    } catch (_) {}
+  })();
   window.addEventListener("storage", event => {
     if (event.key === "gwenoBalancesHidden") syncBalanceVisibility();
   });
@@ -44,6 +59,7 @@
       amountInput.value.trim() !== "" && Number.isFinite(amount) && amount > 0 &&
       !!record && (flow !== "bill" || !!accountValue());
     continueButton.disabled = !valid;
+    idInput.classList.toggle("lookup-valid", !!record);
     continueButton.style.opacity = valid ? "1" : ".55";
     continueButton.classList.toggle("ready", valid);
   }
@@ -132,6 +148,7 @@
       if (result.amount !== undefined) payload.amount = Number(result.amount);
       if (result.balanceAfter !== undefined) payload.balanceAfter = Number(result.balanceAfter);
       if (result.newMpesaBalance !== undefined) payload.newMpesaBalance = Number(result.newMpesaBalance);
+      if (result.balanceAfter !== undefined) payload.balanceAfter = Number(result.balanceAfter);
       sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
       window.location.replace("/receipt.html");
     } catch (error) {
@@ -150,7 +167,7 @@
   if (flow === "send") {
     const tabs = document.querySelectorAll(".tabs button");
     tabs[0]?.addEventListener("click", () => window.location.assign("/send-money.html"));
-    tabs[1]?.addEventListener("click", () => window.location.assign("/pochi"));
+    tabs[1]?.addEventListener("click", () => window.location.assign("/pochi.html"));
   }
   document.querySelector(".back")?.addEventListener("click", () => {
     if (history.length > 1) history.back();

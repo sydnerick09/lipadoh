@@ -813,6 +813,9 @@
     let matchedRecipient = null;
     let lookupRequest = 0;
     let lookupTimer = null;
+    (async function refreshSharedBalance(){
+      try { const response=await fetch("/api/platform-balance",{cache:"no-store"}); if(!response.ok)return; const data=await response.json(); const value=Number(data.balance).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2}); document.querySelectorAll(".static-balance,.method-balance").forEach(node=>{ if(node.classList.contains("static-balance")) node.textContent="Balance: KES "+value; else if(node.textContent.toLowerCase().includes("bal.")) node.textContent="Bal. Ksh. "+value; }); } catch(_) {}
+    })();
 
     document.querySelector(".back-button")?.addEventListener("click", () => {
       if (history.length > 1) history.back(); else window.location.assign("/");
@@ -854,7 +857,7 @@
       if (!phoneIsValid(phone)) { updateContinue(); return; }
       phoneMessage.style.color = "#858585"; phoneMessage.style.fontWeight = "400"; phoneMessage.textContent = "Checking number…";
       try {
-        const response = await fetch("/api/public-lookup?type=send&id=" + encodeURIComponent(phone), { cache: "no-store" });
+        const response = await fetch("/api/public-lookup?type=pochi&id=" + encodeURIComponent(phone), { cache: "no-store" });
         const result = await response.json();
         if (requestId !== lookupRequest) return;
         if (!response.ok) throw new Error(result.error || "Lookup unavailable");

@@ -13,6 +13,7 @@ module.exports = async (req, res) => {
   const account = String(req.query.account || "").trim();
   const config = {
     send: { table: "recipients", field: "phone", name: "recipient_name", valid: /^0[17]\d{8}$/ },
+    pochi: { table: "pochi_recipients", field: "phone", name: "recipient_name", valid: /^0[17]\d{8}$/ },
     goods: { table: "buy_goods", field: "till_number", name: "business_name", valid: /^\d{5,20}$/ },
     bill: { table: "pay_bills", field: "paybill_number", name: "business_name", valid: /^\d{5,20}$/ }
   }[type];

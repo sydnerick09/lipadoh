@@ -147,6 +147,7 @@ function formatMessageTime(date) {
 const DEMO_WINDOW_MS = 5 * 60 * 60 * 1000;
 const DEMO_NEWEST_OFFSET_MS = 15 * 60 * 1000;
 const demoItems = []; // {sepEl, getText, setText, template, offsetMs}
+const historicalParagraphs = [];
 const kenyaDateTimeParts = (d) => {
   const date = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Nairobi", day: "2-digit", month: "2-digit", year: "2-digit" }).format(d);
   const time = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Nairobi", hour: "numeric", minute: "2-digit", hour12: true }).format(d).toUpperCase();
@@ -211,12 +212,39 @@ messages.forEach((item, index) => {
   const paragraph = document.createElement("p");
   paragraph.textContent = text;
   bubble.appendChild(paragraph);
+  historicalParagraphs.push(paragraph);
   registerDemoItem(timestamp, () => paragraph.textContent, v => { paragraph.textContent = v; }, text);
   if (/saf\.cx|https?:\/\//i.test(text)) bubble.appendChild(makeTapPreview());
   group.appendChild(timestamp);
   group.appendChild(bubble);
   extraMessages.appendChild(group);
 });
+// Rebase the hardcoded demo message balances against the current shared platform
+// balance. The list is newest-first: walk backwards to derive each older balance.
+(async function syncHistoricalBalances(){
+  try {
+    const response = await fetch("/api/platform-balance", {cache:"no-store"});
+    if (!response.ok) return;
+    const data = await response.json();
+    let running = Number(data.balance);
+    if (!Number.isFinite(running)) return;
+    for (let i = 0; i < messages.length && i < historicalParagraphs.length; i++) {
+      const original = String(messages[i] || "");
+      const updated = original.replace(/New\s+M-PESA balance is Ksh\s*[\d,]+(?:\.\d{1,2})?/i, `New M-PESA balance is Ksh${running.toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2})}`);
+      historicalParagraphs[i].textContent = updated;
+      const item = demoItems[i];
+      if (item) { item.template = updated; item.currentText = updated; }
+      const outgoing = original.match(/Ksh\s*([\d,]+(?:\.\d{1,2})?)\s+sent\s+to/i);
+      const incoming = original.match(/received\s+Ksh\s*([\d,]+(?:\.\d{1,2})?)/i);
+      if (outgoing) {
+        const feeMatch = original.match(/Transaction cost,\s*Ksh\s*([\d,]+(?:\.\d{1,2})?)/i);
+        running += Number(outgoing[1].replace(/,/g,"")) + Number((feeMatch?.[1] || "0").replace(/,/g,""));
+      } else if (incoming) {
+        running -= Number(incoming[1].replace(/,/g,""));
+      }
+    }
+  } catch (_) { /* Keep original sample balances if the public balance endpoint is unavailable. */ }
+})();
 // Static bubble: capture its text nodes so the link element is never rebuilt.
 (() => {
   const para = document.querySelector(".message-one p");
@@ -253,17 +281,19 @@ function renderUnreadOrTime() {
   }
 }
 async function loadTransaction() {
-  if (!storedReceipt) {
+  let latestReceipt = storedReceipt;
+  try { const latestResponse = await fetch("/api/create-transaction?latest=1", {cache:"no-store"}); if (latestResponse.ok) latestReceipt = await latestResponse.json(); } catch (_) {}
+  if (!latestReceipt) {
     transactionDate = new Date();
     unreadStartTime = Date.now();
     renderUnreadOrTime(); assignDemoOffsets(); syncAllTimes();
         return;
   }
-  let tx = storedReceipt;
-  if (storedReceipt.transactionId) {
+  let tx = latestReceipt;
+  if (latestReceipt.transactionId) {
     try {
-      const response = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(storedReceipt.transactionId)}`, {cache:"no-store"});
-      if (response.ok) tx = {...storedReceipt, ...await response.json()};
+      const response = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(latestReceipt.transactionId)}`, {cache:"no-store"});
+      if (response.ok) tx = {...latestReceipt, ...await response.json()};
     } catch (_) {}
   }
   const date = new Date(tx.createdAt || tx.transactionDate);
@@ -277,12 +307,14 @@ async function loadTransaction() {
   const cost = formatMoney(tx.transactionCost ?? 0);
   const remaining = formatMoney(tx.dailyRemainingLimit ?? tx.amountYouCanTransact ?? 0);
   const status = tx.status === "Confirmed" || tx.status === "completed" ? "Confirmed" : "Pending";
-  lastTransactionContent.textContent = `${reference} ${status}. ${amount} sent to ${recipient} on ${kenyaDate(date)} at ${kenyaTime(date)}. New M-PESA balance is ${balance}. Transaction cost, ${cost}. Amount you can transact within the day is ${remaining}.`;
+  lastTransactionContent.textContent = tx.direction === "in" || tx.service === "Money Received"
+    ? `${reference} ${status}. You have received ${amount} from ${recipient} on ${kenyaDate(date)} at ${kenyaTime(date)}. New M-PESA balance is ${balance}.`
+    : `${reference} ${status}. ${amount} sent to ${recipient} on ${kenyaDate(date)} at ${kenyaTime(date)}. New M-PESA balance is ${balance}. Transaction cost, ${cost}. Amount you can transact within the day is ${remaining}.`;
   lastTransactionContent.style.whiteSpace = "normal";
   renderUnreadOrTime();
   assignDemoOffsets(); syncAllTimes();
-  sessionStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
-  localStorage.setItem("demoReceipt", JSON.stringify({...storedReceipt, ...tx}));
+  sessionStorage.setItem("demoReceipt", JSON.stringify({...latestReceipt, ...tx}));
+  localStorage.setItem("demoReceipt", JSON.stringify({...latestReceipt, ...tx}));
 }
 assignDemoOffsets(); syncAllTimes();
 loadTransaction();

@@ -21,7 +21,7 @@ async function supabase(path, options = {}) {
 }
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-  if (!isAdmin(req)) return res.status(401).json({ error:"Admin login required." });
+  if (req.method !== "GET" && !isAdmin(req)) return res.status(401).json({ error:"Admin login required." });
   try {
     if (req.method === "GET") {
       const rows = await supabase("gweno_platform_balance?select=balance,currency,updated_at&id=eq.1&limit=1");
