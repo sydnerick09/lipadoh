@@ -36,7 +36,22 @@ module.exports=async(req,res)=>{
     const cfg=map[service]; if(!cfg||!cfg.valid.test(id)||!Number.isFinite(amount)||amount<=0||amount>250000) return res.status(400).json({error:"Enter a valid transaction amount (maximum KSh 250,000) and valid recipient details."});
     if(service==="Paybill"&&(!account||account.length>80)) return res.status(400).json({error:"A valid Paybill account number is required."});
     const filters=[`select=${cfg.name}`,`${cfg.field}=eq.${encodeURIComponent(id)}`]; if(service==="Paybill")filters.push(`account_number=eq.${encodeURIComponent(account)}`);
-    const found=await db(`${cfg.table}?${filters.join("&")}`),record=found?.[0]; if(!record)return res.status(422).json({error:"The directory record could not be verified. Check the details and try again."});
+    let found=await db(`${cfg.table}?${filters.join("&")}`);
+    let record=found?.[0] || null;
+
+    // Older admin-panel entries may have been saved in the main recipients
+    // directory before the dedicated Pochi directory was introduced. Accept
+    // those existing records as a fallback so a saved phone number remains valid.
+    if (!record && service === "Pochi la Biashara") {
+      const legacy = await db(`recipients?select=recipient_name,name,transaction_cost&phone=eq.${encodeURIComponent(id)}&limit=1`);
+      const row = legacy?.[0];
+      if (row) record = {
+        recipient_name: row.recipient_name || row.name || "",
+        transaction_cost: row.transaction_cost
+      };
+    }
+
+    if (!record) return res.status(422).json({error:"The directory record could not be verified. Check the details and try again."});
     const fee=feeFor(amount),reference=createTransactionReference();
     const rpc=await db("rpc/create_platform_transaction",{method:"POST",body:JSON.stringify({p_service:service,p_identifier_label:String(b.identifierLabel||"").slice(0,40),p_identifier:id,p_account_number:service==="Paybill"?account:null,p_recipient_name:record[cfg.name],p_amount:amount,p_transaction_cost:fee,p_transaction_reference:reference})});
     const row=Array.isArray(rpc)?rpc[0]:rpc; if(!row?.id) throw new Error("The demonstration transaction could not be saved.");
