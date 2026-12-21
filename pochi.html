@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
   <title>Pochi la Biashara — GWENO</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js"></script>
   <style>
     /* ------------------------------
        Base / Android mobile layout
@@ -799,13 +797,6 @@
   </main>
 
   <script>
-    // Supabase is optional for local UI/receipt testing; recipient lookup activates
-    // automatically when valid project credentials are configured.
-    const supabaseReady = typeof window.supabase !== "undefined" &&
-      typeof SUPABASE_URL === "string" && /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) &&
-      typeof SUPABASE_ANON_KEY === "string" && SUPABASE_ANON_KEY.length > 20 &&
-      !SUPABASE_ANON_KEY.includes("PASTE_");
-    const db = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
     const phoneInput = document.getElementById("phoneNumber");
     const amountInput = document.getElementById("amount");
     const phoneMessage = document.getElementById("phoneMessage");
@@ -841,7 +832,7 @@
     }));
 
     function phoneIsValid(value) { return /^0[17]\d{8}$/.test(value); }
-    function updateContinue() {
+    let updateContinue = function () {
       const phoneValid = phoneIsValid(phoneInput.value.trim());
       const amount = Number(amountInput.value);
       const amountValid = amountInput.value.trim() !== "" && Number.isFinite(amount) && amount > 0;
@@ -850,6 +841,27 @@
       continueButton.style.color = continueButton.disabled ? "#777783" : "#fff";
       phoneInput.closest(".input-shell").classList.toggle("has-value", phoneValid);
       amountInput.closest(".input-shell").classList.toggle("has-value", amountValid);
+    };
+    // Cache recent answers and cancel superseded requests: typing, then blur,
+    // used to fire the same lookup twice.
+    const lookupCache = new Map();
+    let lookupController = null;
+    async function fetchRecipient(phone) {
+      const hit = lookupCache.get(phone);
+      if (hit && Date.now() - hit.at < 60000) return hit.record;
+      lookupController?.abort();
+      const controller = lookupController = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch("/api/public-lookup?type=pochi&id=" + encodeURIComponent(phone), { cache: "no-store", signal: controller.signal });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Lookup unavailable");
+        if (result.record) lookupCache.set(phone, { at: Date.now(), record: result.record });
+        return result.record || null;
+      } finally {
+        clearTimeout(timeout);
+        if (lookupController === controller) lookupController = null;
+      }
     }
     async function lookupPhone() {
       const requestId = ++lookupRequest, phone = phoneInput.value.trim();
@@ -857,16 +869,16 @@
       if (!phoneIsValid(phone)) { updateContinue(); return; }
       phoneMessage.style.color = "#858585"; phoneMessage.style.fontWeight = "400"; phoneMessage.textContent = "Checking number…";
       try {
-        const response = await fetch("/api/public-lookup?type=pochi&id=" + encodeURIComponent(phone), { cache: "no-store" });
-        const result = await response.json();
+        const record = await fetchRecipient(phone);
         if (requestId !== lookupRequest) return;
-        if (!response.ok) throw new Error(result.error || "Lookup unavailable");
-        if (result.record) {
-          matchedRecipient = { phone, name: result.record.name, transactionCost: Number(result.record.transaction_cost || 0) };
-          phoneMessage.textContent = result.record.name || ""; phoneMessage.style.color = "#239b36"; phoneMessage.style.fontWeight = "700";
+        if (record) {
+          matchedRecipient = { phone, name: record.name, transactionCost: Number(record.transaction_cost || 0) };
+          phoneMessage.textContent = record.name || ""; phoneMessage.style.color = "#239b36"; phoneMessage.style.fontWeight = "700";
         } else { phoneMessage.textContent = "No saved recipient matches this number."; }
-      } catch (err) { if (requestId === lookupRequest) phoneMessage.textContent = "Recipient lookup unavailable."; }
-      updateContinue();
+      } catch (err) {
+        if (requestId === lookupRequest) phoneMessage.textContent = "Recipient lookup unavailable.";
+      }
+      if (requestId === lookupRequest) updateContinue();
     }
     phoneInput.addEventListener("input", () => {
       phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
@@ -879,13 +891,29 @@
         ? (phoneInput.value.length < 10 ? "Enter the complete 10-digit phone number." : "Use a number starting with 07 or 01.") : "";
       updateContinue();
       clearTimeout(lookupTimer);
-      if (phoneIsValid(phoneInput.value)) lookupTimer = setTimeout(lookupPhone, 250);
+      if (phoneIsValid(phoneInput.value)) lookupTimer = setTimeout(lookupPhone, 60);
     });
-    phoneInput.addEventListener("blur", lookupPhone);
+    phoneInput.addEventListener("blur", () => { if (!matchedRecipient && phoneIsValid(phoneInput.value.trim())) lookupPhone(); });
     amountInput.addEventListener("input", updateContinue);
+    // Warm up the receipt page once the form is ready so it opens instantly.
+    let receiptPrefetched = false;
+    const baseUpdateContinue = updateContinue;
+    updateContinue = function () {
+      baseUpdateContinue();
+      if (!continueButton.disabled && !receiptPrefetched) {
+        receiptPrefetched = true;
+        const link = document.createElement("link");
+        link.rel = "prefetch"; link.href = "/receipt.html";
+        document.head.appendChild(link);
+      }
+    };
+    let submitting = false;
+    const idleLabel = continueButton.textContent;
     continueButton.addEventListener("click", async () => {
+      if (submitting) return;
       updateContinue();
       if (continueButton.disabled || !matchedRecipient?.name) return;
+      submitting = true;
       const payload = {
         service: "Pochi la Biashara",
         identifierLabel: "Phone number",
@@ -897,23 +925,37 @@
         currency: "Ksh"
       };
       continueButton.disabled = true;
+      continueButton.textContent = "Processing…";
+      phoneMessage.textContent = "";
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
       try {
         const response = await fetch("/api/create-transaction", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: controller.signal
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Could not save transaction details.");
-        payload.transactionId = result.transactionId;
-        payload.createdAt = result.createdAt || new Date().toISOString();
-        payload.name = result.name || payload.name;
-        payload.transactionCost = Number(result.transactionCost ?? payload.transactionCost);
-        payload.amount = Number(result.amount ?? payload.amount);
+        // Keep the full server receipt (reference, time, balance...) so the receipt
+        // page can render everything immediately without another request.
+        Object.assign(payload, result, {
+          createdAt: result.createdAt || new Date().toISOString(),
+          name: result.name || payload.name,
+          phone: payload.phone,
+          transactionCost: Number(result.transactionCost ?? payload.transactionCost),
+          amount: Number(result.amount ?? payload.amount)
+        });
         sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
-        window.location.assign(new URL("receipt.html", window.location.href).href);
+        window.location.replace(new URL("receipt.html", window.location.href).href);
       } catch (error) {
-        phoneMessage.textContent = error.message || "Unable to continue. Please try again.";
+        clearTimeout(timeout);
+        submitting = false;
+        continueButton.textContent = idleLabel;
+        phoneMessage.textContent = error.name === "AbortError"
+          ? "This is taking longer than usual. Check your latest transaction before trying again."
+          : (error.message || "Unable to continue. Please try again.");
         phoneMessage.style.color = "#c62828";
         continueButton.disabled = false;
         updateContinue();

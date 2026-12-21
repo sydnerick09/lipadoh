@@ -1,5 +1,11 @@
-const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const { db, configured } = require("./_lib/supabase");
+
+const CONFIG = {
+  send: { table: "recipients", field: "phone", name: "recipient_name", valid: /^0[17]\d{8}$/ },
+  pochi: { table: "pochi_recipients", field: "phone", name: "recipient_name", valid: /^0[17]\d{8}$/ },
+  goods: { table: "buy_goods", field: "till_number", name: "business_name", valid: /^\d{5,20}$/ },
+  bill: { table: "pay_bills", field: "paybill_number", name: "business_name", valid: /^\d{5,20}$/ }
+};
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
@@ -11,17 +17,12 @@ module.exports = async (req, res) => {
   const type = String(req.query.type || "");
   const id = String(req.query.id || "").trim();
   const account = String(req.query.account || "").trim();
-  const config = {
-    send: { table: "recipients", field: "phone", name: "recipient_name", valid: /^0[17]\d{8}$/ },
-    pochi: { table: "pochi_recipients", field: "phone", name: "recipient_name", valid: /^0[17]\d{8}$/ },
-    goods: { table: "buy_goods", field: "till_number", name: "business_name", valid: /^\d{5,20}$/ },
-    bill: { table: "pay_bills", field: "paybill_number", name: "business_name", valid: /^\d{5,20}$/ }
-  }[type];
+  const config = CONFIG[type];
 
   if (!config || !config.valid.test(id) || (type === "bill" && (!account || account.length > 80))) {
     return res.status(400).json({ error: "Enter a valid directory number" + (type === "bill" ? " and account number." : ".") });
   }
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) || !SUPABASE_KEY) {
+  if (!configured()) {
     return res.status(503).json({ error: "Supabase directory connection is not configured." });
   }
 
@@ -33,41 +34,31 @@ module.exports = async (req, res) => {
   if (type === "bill") params.set("account_number", `eq.${account}`);
 
   try {
-    let response = await fetch(`${SUPABASE_URL}/rest/v1/${config.table}?${params}`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-    });
-    let body = await response.json().catch(() => null);
+    const primary = db(`${config.table}?${params}`);
+    let row;
 
-    // Pochi entries may have been saved in either the dedicated Pochi directory
-    // or the main recipient directory in earlier versions of the admin panel.
-    if (response.ok && type === "pochi" && (!Array.isArray(body) || body.length === 0)) {
-      const fallback = new URLSearchParams({
-        select: "recipient_name,transaction_cost",
-        phone: `eq.${id}`,
-        limit: "1"
-      });
-      response = await fetch(`${SUPABASE_URL}/rest/v1/recipients?${fallback}`, {
-        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-      });
-      body = await response.json().catch(() => null);
-      if (response.ok && Array.isArray(body) && body.length) {
-        body = body.map(row => ({ recipient_name: row.recipient_name, transaction_cost: row.transaction_cost }));
-        config.name = "recipient_name";
-      }
+    if (type === "pochi") {
+      // Older entries may live in the main recipient directory. Query both
+      // directories at once so a miss on the first never costs a second trip.
+      const fallback = db(`recipients?select=recipient_name,transaction_cost&phone=eq.${encodeURIComponent(id)}&limit=1`)
+        .catch(() => null);
+      const [found, old] = await Promise.all([primary, fallback]);
+      const hit = found?.[0] || old?.[0] || null;
+      row = hit ? { name: hit.recipient_name, transaction_cost: hit.transaction_cost } : null;
+    } else {
+      const found = await primary;
+      const hit = found?.[0] || null;
+      row = hit ? { name: hit[config.name], transaction_cost: hit.transaction_cost } : null;
     }
-    if (!response.ok) {
-      console.error("Supabase directory lookup failed:", response.status, body?.message || "");
-      return res.status(502).json({ error: "Directory lookup failed. Please try again." });
-    }
-    const row = Array.isArray(body) ? body[0] : null;
+
     return res.status(200).json({
-      record: row ? {
-        name: row[config.name] || "",
-        transaction_cost: Number(row.transaction_cost || 0)
-      } : null
+      record: row ? { name: row.name || "", transaction_cost: Number(row.transaction_cost || 0) } : null
     });
   } catch (error) {
-    console.error("Directory lookup error:", error);
+    console.error("Directory lookup error:", error.message);
+    if (error.status && error.status < 500) {
+      return res.status(502).json({ error: "Directory lookup failed. Please try again." });
+    }
     return res.status(503).json({ error: "Directory service is temporarily unavailable." });
   }
 };

@@ -4,6 +4,7 @@ This ZIP is one integrated demo application. Pochi la Biashara is the featured p
 
 1. Run supabase.sql in the Supabase SQL Editor.
 2. Run payment-directories-migration.sql in the Supabase SQL Editor.
+2b. Run speed-migration.sql in the Supabase SQL Editor (makes payments faster; safe to re-run).
 3. In Vercel Environment Variables set:
    SUPABASE_URL
    SUPABASE_SERVICE_ROLE_KEY (server-side only; never put it in browser files)

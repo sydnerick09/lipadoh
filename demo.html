@@ -282,7 +282,8 @@ function renderUnreadOrTime() {
 }
 async function loadTransaction() {
   let latestReceipt = storedReceipt;
-  try { const latestResponse = await fetch("/api/create-transaction?latest=1", {cache:"no-store"}); if (latestResponse.ok) latestReceipt = await latestResponse.json(); } catch (_) {}
+  let fromServer = false;
+  try { const latestResponse = await fetch("/api/create-transaction?latest=1", {cache:"no-store"}); if (latestResponse.ok) { latestReceipt = await latestResponse.json(); fromServer = true; } } catch (_) {}
   if (!latestReceipt) {
     transactionDate = new Date();
     unreadStartTime = Date.now();
@@ -290,7 +291,9 @@ async function loadTransaction() {
         return;
   }
   let tx = latestReceipt;
-  if (latestReceipt.transactionId) {
+  // The "latest" response is already the complete, authoritative record; only refresh
+  // a locally stored receipt (offline / failed first request).
+  if (!fromServer && latestReceipt.transactionId) {
     try {
       const response = await fetch(`/api/create-transaction?transactionId=${encodeURIComponent(latestReceipt.transactionId)}`, {cache:"no-store"});
       if (response.ok) tx = {...latestReceipt, ...await response.json()};

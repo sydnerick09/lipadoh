@@ -1,6 +1,9 @@
 (() => {
   const flow = document.body.dataset.flow;
   if (!["send", "goods", "bill"].includes(flow)) return;
+  // buy-goods.html shows the real form inside an <iframe> (?embed=1). The outer
+  // page sits underneath it, so running everything twice only wastes requests.
+  if (flow === "goods" && !new URLSearchParams(location.search).has("embed")) return;
 
   const idInput = document.getElementById(flow === "send" ? "phone" : "paybill");
   const amountInput = document.getElementById("amount");
@@ -67,7 +70,7 @@
     if (event.key === "gwenoBalancesHidden") syncBalanceVisibility();
   });
 
-  function update() {
+  let update = function () {
     const amount = Number(amountInput.value);
     const valid = validId(idInput.value.trim()) &&
       amountInput.value.trim() !== "" && Number.isFinite(amount) && amount > 0 &&
@@ -76,6 +79,34 @@
     idInput.classList.toggle("lookup-valid", !!record);
     continueButton.style.opacity = valid ? "1" : ".55";
     continueButton.classList.toggle("ready", valid);
+  };
+
+  // Remember recent directory answers so retyping / re-checking a number is instant,
+  // and cancel superseded requests so old answers can't slow down or overwrite new ones.
+  const lookupCache = new Map();
+  const CACHE_MS = 60000;
+  let inflight = null;
+
+  async function fetchRecord(id, account) {
+    const key = `${id}|${account}`;
+    const hit = lookupCache.get(key);
+    if (hit && Date.now() - hit.at < CACHE_MS) return hit.record;
+    inflight?.abort();
+    const controller = inflight = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const params = new URLSearchParams({ type: flow, id });
+      if (flow === "bill") params.set("account", account);
+      const response = await fetch(`/api/public-lookup?${params}`, { cache: "no-store", signal: controller.signal });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Directory lookup failed.");
+      const found = data.record || null;
+      if (found) lookupCache.set(key, { at: Date.now(), record: found });
+      return found;
+    } finally {
+      clearTimeout(timeout);
+      if (inflight === controller) inflight = null;
+    }
   }
 
   async function lookup() {
@@ -97,13 +128,9 @@
 
     setMessage("Checking directory…");
     try {
-      const params = new URLSearchParams({ type: flow, id });
-      if (flow === "bill") params.set("account", account);
-      const response = await fetch(`/api/public-lookup?${params}`, { cache: "no-store" });
-      const data = await response.json().catch(() => ({}));
+      const found = await fetchRecord(id, account);
       if (current !== requestNo) return;
-      if (!response.ok) throw new Error(data.error || "Directory lookup failed.");
-      record = data.record || null;
+      record = found;
       if (record) {
         setMessage(`Found: ${record.name}`, "#218a2e");
         if (flow === "goods" && accountInput) accountInput.value = record.name || "";
@@ -112,7 +139,8 @@
         if (flow === "goods" && accountInput) accountInput.value = "";
       }
     } catch (error) {
-      if (current === requestNo) setMessage(error.message || "Directory lookup unavailable.", "#b3261e");
+      if (current !== requestNo) return;
+      setMessage(error.name === "AbortError" ? "Directory is slow to respond. Please try again." : (error.message || "Directory lookup unavailable."), "#b3261e");
     }
     update();
   }
@@ -125,7 +153,7 @@
     clearTimeout(timer);
     setMessage("");
     if (validId(idInput.value.trim()) && (flow !== "bill" || accountValue())) {
-      timer = setTimeout(lookup, 90);
+      timer = setTimeout(lookup, 60);
     }
   }
 
@@ -136,9 +164,30 @@
   accountInput?.addEventListener("input", scheduleLookup);
   amountInput.addEventListener("input", update);
 
+  // Start downloading the receipt page as soon as the form is ready, so it opens
+  // instantly after the payment is saved.
+  let prefetched = false;
+  function prefetchReceipt() {
+    if (prefetched) return;
+    prefetched = true;
+    const link = document.createElement("link");
+    link.rel = "prefetch";
+    link.href = "/receipt.html";
+    document.head.appendChild(link);
+  }
+  const baseUpdate = update;
+  update = function () {
+    baseUpdate();
+    if (!continueButton.disabled) prefetchReceipt();
+  };
+
+  let submitting = false;
+  const idleLabel = continueButton.textContent;
   continueButton.addEventListener("click", async () => {
+    if (submitting) return;               // ignore double taps
     update();
     if (continueButton.disabled || !record) return;
+    submitting = true;
     const service = flow === "send" ? "Send Money" : flow === "goods" ? "Buy Goods" : "Paybill";
     const payload = {
       service,
@@ -152,27 +201,39 @@
       currency: "Ksh",
       createdAt: new Date().toISOString()
     };
+    // Immediate feedback: the button used to just grey out and look frozen.
     continueButton.disabled = true;
+    continueButton.textContent = "Processing…";
+    setMessage("");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
       const saved = await fetch("/api/create-transaction", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload), signal: controller.signal
       });
       const result = await saved.json().catch(() => ({}));
       if (!saved.ok) throw new Error(result.error || "Could not save transaction details.");
-      if (result.transactionId) payload.transactionId = result.transactionId;
-      if (result.transactionReference) payload.transactionReference = result.transactionReference;
-      if (result.createdAt) payload.createdAt = result.createdAt;
-      if (result.name) payload.name = result.name;
-      if (result.transactionCost !== undefined) payload.transactionCost = Number(result.transactionCost);
-      if (result.amount !== undefined) payload.amount = Number(result.amount);
-      if (result.balanceAfter !== undefined) payload.balanceAfter = Number(result.balanceAfter);
-      if (result.newMpesaBalance !== undefined) payload.newMpesaBalance = Number(result.newMpesaBalance);
-      if (result.balanceAfter !== undefined) payload.balanceAfter = Number(result.balanceAfter);
+      // The server returns the complete receipt, so the receipt page needs no further lookups.
+      const confirmed = {};
+      for (const key of ["transactionId", "transactionReference", "createdAt", "name", "recipientName", "status",
+        "service", "identifier", "account", "dailyRemainingLimit", "amountYouCanTransact"]) {
+        if (result[key] !== undefined && result[key] !== null) confirmed[key] = result[key];
+      }
+      for (const key of ["transactionCost", "amount", "balanceAfter", "newMpesaBalance"]) {
+        if (result[key] !== undefined) confirmed[key] = Number(result[key]);
+      }
+      Object.assign(payload, confirmed);
       sessionStorage.setItem("demoReceipt", JSON.stringify(payload));
       window.location.replace("/receipt.html");
     } catch (error) {
-      setMessage(error.message || "Unable to continue. Please try again.", "#b3261e");
+      clearTimeout(timeout);
+      submitting = false;
+      continueButton.textContent = idleLabel;
+      // A timed-out request may still have been saved, so don't invite a blind retry.
+      setMessage(error.name === "AbortError"
+        ? "This is taking longer than usual. Check your latest transaction before trying again."
+        : (error.message || "Unable to continue. Please try again."), "#b3261e");
       continueButton.disabled = false;
       update();
     }

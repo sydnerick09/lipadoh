@@ -45,7 +45,9 @@ document.getElementById("notificationRecipient").textContent = "Payment to " + r
  }
 renderReceipt(receiptData);
 // Refresh authoritative transaction data in the background; never block first paint.
-if (receiptData.transactionId) fetch(`/api/create-transaction?transactionId=${encodeURIComponent(receiptData.transactionId)}`, {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(fresh => { if (fresh) { const merged={...receiptData,...fresh}; sessionStorage.setItem("demoReceipt",JSON.stringify(merged)); localStorage.setItem("demoReceipt",JSON.stringify(merged)); renderReceipt(merged); } }).catch(()=>{});
+const alreadyComplete = receiptData.transactionReference && receiptData.balanceAfter !== undefined && receiptData.createdAt;
+if (alreadyComplete) { try { localStorage.setItem("demoReceipt", JSON.stringify(receiptData)); } catch (_) {} }
+else if (receiptData.transactionId) fetch(`/api/create-transaction?transactionId=${encodeURIComponent(receiptData.transactionId)}`, {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(fresh => { if (fresh) { const merged={...receiptData,...fresh}; sessionStorage.setItem("demoReceipt",JSON.stringify(merged)); localStorage.setItem("demoReceipt",JSON.stringify(merged)); renderReceipt(merged); } }).catch(()=>{});
 const doneButton = document.querySelector(".done"); const notification = document.getElementById("transactionNotification"); const dismissButton = document.getElementById("dismissNotification"); const notificationActions = document.querySelector(".notification-actions");
 notificationActions?.addEventListener("click", event => { const action = event.target.closest("span"); if (!action) return; const txt = action.textContent.trim().toLowerCase(); if (txt === "view profile") { localStorage.setItem("demoReceipt", JSON.stringify(receiptData)); sessionStorage.setItem("demoReceipt", JSON.stringify(receiptData)); window.location.href = "/demo.html"; } if (txt === "mark as read") { notification.hidden = true; } });
 let notificationVisible = false, backStateAdded = false, showTimer;
