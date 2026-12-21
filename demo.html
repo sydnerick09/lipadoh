@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#080a0d">
 <style>
 :root {
-  --screen: #080a0d; --header: #101318; --bubble: #1b2027; --text: #e6e9e2;
-  --yellow: #ffca28; --blue: #8ab4f8;
+  --screen: #10140b; --header: #1d2119; --bubble: #20231b; --text: #e6e9e2;
+  --yellow: #858b80; --blue: #8ab4f8;
   --header-h: 76px; --bubble-font: 18px; --bubble-line: 1.49;
   --first-width: 72.5%; --second-width: 61.5%; --sticker-width: 61.5%;
 }
@@ -19,13 +19,13 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
 .topbar { height: var(--header-h); flex: 0 0 var(--header-h); display: flex; align-items: center; gap: 15px; padding: max(0px, env(safe-area-inset-top)) 18px 0; background: var(--header); border-bottom: 1px solid #ffffff0b; z-index: 2; }
 .back { width: 25px; flex: 0 0 25px; color: #e1e5dd; cursor:pointer; }
 .back svg { display: block; width: 27px; }
-.avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: #ffca28; display: grid; place-items: center; overflow: hidden; }
+.avatar { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 50%; background: #555b51; display: grid; place-items: center; overflow: hidden; }
 .avatar svg { width: 29px; height: 29px; display: block; }
 .contact-name { font-size: 22px; font-weight: 600; color: #e0e4dc; letter-spacing: -.35px; line-height: 1; }
 .menu { margin-left: auto; width: 24px; text-align: center; color: #d9ded5; font-size: 28px; line-height: 1; position: relative; }
 .menu:after { content: ""; position: absolute; right: -2px; top: -5px; width: 7px; height: 7px; border-radius: 50%; background: #efb1b9; }
 .messages { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 5px 12px calc(112px + env(safe-area-inset-bottom)); scrollbar-width: none; touch-action: pan-y; }
-.reply-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #23282f; background-color: #23282f; border-radius: 22px 22px 0 0; padding: 17px 18px calc(18px + env(safe-area-inset-bottom)) 20px; box-shadow: none; }
+.reply-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #20231b; background-color: #20231b; border-radius: 22px 22px 0 0; padding: 17px 18px calc(18px + env(safe-area-inset-bottom)) 20px; box-shadow: none; }
 .reply-footer p { margin: 0; color: #e6e9e2; font-size: 18px; line-height: 1.49; letter-spacing: -.25px; overflow-wrap: anywhere; }
 .reply-footer a { color: #a7e8a0; text-decoration: underline; text-underline-offset: 2px; }
 .messages::-webkit-scrollbar { display: none; }
@@ -36,6 +36,17 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
 .unread-separator .unread-text { color: #a8b0a8; font-size: 13px; white-space: nowrap; }
 .message { display: block; width: 68%; max-width: 100%; margin: 0 0 3px; padding: 13px 17px 13px 20px; border-radius: 0 27px 27px 6px; background: var(--bubble); color: var(--text); font-size: var(--bubble-font); line-height: var(--bubble-line); letter-spacing: -.25px; overflow-wrap: anywhere; }
 .message p { margin: 0; }
+.message, .sticker-attachment {
+  transform-origin: left center;
+  animation: messageZoomIn 420ms cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes messageZoomIn {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .message, .sticker-attachment { animation: none; }
+}
 .message a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .message-one { width: var(--first-width); }
 .message-two { width: var(--second-width); }
@@ -63,14 +74,14 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
   .reply-footer p { font-size: 16px; }
 }
 @media (min-width: 431px) { .phone { width: 100%; max-width: none; } }
-.demo-watermark { position: fixed; z-index: 20; top: max(8px, env(safe-area-inset-top)); right: 10px; padding: 5px 9px; border: 1px solid #ffca28; border-radius: 5px; background: #17130a; color: #ffda70; font-size: 10px; font-weight: 800; letter-spacing: .8px; pointer-events: none; }
+.demo-watermark { position: fixed; z-index: 20; top: max(8px, env(safe-area-inset-top)); right: 10px; padding: 5px 9px; border: 1px solid #ffca28; border-radius: 5px; background: #332600; color: #ffe39a; font-size: 10px; font-weight: 800; letter-spacing: .8px; pointer-events: none; }
 </style>
 </head>
 <body>
 <main class="phone">
   <header class="topbar">
     <div class="back" aria-label="Back" onclick="history.back()"><svg viewBox="0 0 32 32" fill="none"><path d="M19.5 5.5L9 16l10.5 10.5M9.5 16H28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <div class="avatar" aria-label="M-PESA profile"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="7.5" fill="#171b12"/><path d="M10 39c0-8.2 5.8-13 14-13s14 4.8 14 13" fill="#171b12"/></svg></div>
+    <div class="avatar" aria-label="M-PESA profile"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="7.5" fill="#242920"/><path d="M10 39c0-8.2 5.8-13 14-13s14 4.8 14 13" fill="#242920"/></svg></div>
     <div class="contact-name">MPESA</div>
     <div class="menu" aria-hidden="true">⋮</div>
   </header>
