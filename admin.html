@@ -43,15 +43,15 @@ td button{background:#b3261e;padding:8px 12px}.note{color:#666;font-size:13px;li
 <p id="platformBalanceMessage" role="status"></p>
 </form>
 <div style="border-top:1px solid #eee;margin-top:18px;padding-top:14px">
-<h3 style="margin:0 0 8px">Available for Lease</h3>
-<div style="font-size:25px;font-weight:700;margin:10px 0" id="availableForLeaseValue">KSh 0.00</div>
-<label for="availableForLeaseAmount">Amount (KES)</label>
-<input id="availableForLeaseAmount" type="number" min="0" step="0.01" placeholder="Enter lease availability">
+<h3 style="margin:0 0 8px">Fuliza Limit</h3>
+<div style="font-size:25px;font-weight:700;margin:10px 0" id="fulizaLimitValue">KSh 0.00</div>
+<label for="fulizaLimitAmount">Amount (KES)</label>
+<input id="fulizaLimitAmount" type="number" min="0" step="0.01" placeholder="Enter Fuliza limit">
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-<button type="button" id="addAvailableForLease">Add lease availability</button>
-<button type="button" id="setAvailableForLease" style="background:#315b9a">Set lease availability</button>
+<button type="button" id="addFulizaLimit">Add Fuliza limit</button>
+<button type="button" id="setFulizaLimit" style="background:#315b9a">Set Fuliza limit</button>
 </div>
-<p id="availableForLeaseMessage" role="status"></p>
+<p id="fulizaLimitMessage" role="status"></p>
 </div>
 <div style="border-top:1px solid #eee;margin-top:18px;padding-top:14px">
 <h3 style="margin:0 0 8px">Record money received</h3>
@@ -109,7 +109,7 @@ function safe(value){const el=document.createElement("span");el.textContent=valu
 function moneyKES(value){return "KSh "+Number(value||0).toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2});}
 async function loadPlatformBalance(){
  const messageEl=document.getElementById("platformBalanceMessage");
- try{const d=await api("/api/platform-balance");document.getElementById("platformBalanceValue").textContent=moneyKES(d.balance);document.getElementById("availableForLeaseValue").textContent=moneyKES(d.availableForLease);document.getElementById("platformBalanceUpdated").textContent=d.updatedAt?"Last updated: "+new Date(d.updatedAt).toLocaleString():"Initial platform balance";}
+ try{const d=await api("/api/platform-balance");document.getElementById("platformBalanceValue").textContent=moneyKES(d.balance);document.getElementById("fulizaLimitValue").textContent=moneyKES(d.fulizaLimit);document.getElementById("platformBalanceUpdated").textContent=d.updatedAt?"Last updated: "+new Date(d.updatedAt).toLocaleString():"Initial platform balance";}
  catch(e){messageEl.className="";messageEl.textContent=e.message;}
 }
 async function changePlatformBalance(action){
@@ -123,19 +123,19 @@ async function changePlatformBalance(action){
 }
 document.getElementById("addPlatformBalance").addEventListener("click",()=>changePlatformBalance("add"));
 document.getElementById("setPlatformBalance").addEventListener("click",()=>changePlatformBalance("set"));
-async function changeLeaseBalance(action){
- const amount=Number(document.getElementById("availableForLeaseAmount").value);
- const msg=document.getElementById("availableForLeaseMessage");
- if(!Number.isFinite(amount)||amount<0||(action!=="lease_set"&&amount===0)){msg.textContent="Enter a valid amount.";return;}
+async function changeFulizaLimit(action){
+ const amount=Number(document.getElementById("fulizaLimitAmount").value);
+ const msg=document.getElementById("fulizaLimitMessage");
+ if(!Number.isFinite(amount)||amount<0||(action!=="fuliza_set"&&amount===0)){msg.textContent="Enter a valid amount.";return;}
  msg.textContent="Saving…";
  try{
   const d=await api("/api/platform-balance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,amount})});
-  document.getElementById("availableForLeaseValue").textContent=`KSh ${Number(d.availableForLease||0).toLocaleString("en-KE",{minimumFractionDigits:2})}`;
-  msg.textContent="Available for Lease updated.";
- }catch(e){msg.textContent=e.message||"Could not update Available for Lease.";}
+  document.getElementById("fulizaLimitValue").textContent=`KSh ${Number(d.fulizaLimit||0).toLocaleString("en-KE",{minimumFractionDigits:2})}`;
+  msg.textContent="Fuliza Limit updated.";
+ }catch(e){msg.textContent=e.message||"Could not update Fuliza Limit.";}
 }
-document.getElementById("addAvailableForLease").addEventListener("click",()=>changeLeaseBalance("lease_add"));
-document.getElementById("setAvailableForLease").addEventListener("click",()=>changeLeaseBalance("lease_set"));
+document.getElementById("addFulizaLimit").addEventListener("click",()=>changeFulizaLimit("fuliza_add"));
+document.getElementById("setFulizaLimit").addEventListener("click",()=>changeFulizaLimit("fuliza_set"));
 
 document.getElementById("recordReceived").addEventListener("click",async()=>{
  const amount=Number(document.getElementById("receivedAmount").value),sender=document.getElementById("receivedFrom").value.trim(),reference=document.getElementById("receivedReference").value.trim(),out=document.getElementById("receivedMessage"),button=document.getElementById("recordReceived");

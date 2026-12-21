@@ -46,7 +46,7 @@
   function syncBalanceVisibility() {
     const hidden = localStorage.getItem("gwenoBalancesHidden") === "1";
     balanceNodes.forEach(node => {
-      node.textContent = hidden ? "M-Pesa Balance: KSh ••••••  |  Available for Lease: KSh ••••••" : sharedBalanceText || "Balance unavailable";
+      node.textContent = hidden ? "M-Pesa Balance: KSh ••••••  |  Fuliza Limit: KSh ••••••" : sharedBalanceText || "Balance unavailable";
       node.classList.toggle("balance-hidden", hidden);
     });
   }
@@ -56,10 +56,10 @@
       if (!response.ok) throw new Error("Balance unavailable");
       const data = await response.json();
       const fmt = value => Number(value || 0).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
-      sharedBalanceText = `M-Pesa Balance: KSh ${fmt(data.balance)}  |  Available for Lease: KSh ${fmt(data.availableForLease)}`;
+      sharedBalanceText = `M-Pesa Balance: KSh ${fmt(data.balance)}  |  Fuliza Limit: KSh ${fmt(data.fulizaLimit)}`;
       syncBalanceVisibility();
     } catch (_) {
-      sharedBalanceText = "M-Pesa Balance: unavailable  |  Available for Lease: unavailable";
+      sharedBalanceText = "M-Pesa Balance: unavailable  |  Fuliza Limit: unavailable";
       syncBalanceVisibility();
     }
   })();

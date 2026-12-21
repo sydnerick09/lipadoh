@@ -14,11 +14,11 @@ This project does not initiate, send, or verify real M-PESA payments. See README
 UPDATED IMPLEMENTATION NOTES
 - Added balance-and-fee-corrections-migration.sql. Run it in Supabase SQL Editor
   AFTER platform-balance-migration.sql and BEFORE deploying the updated API.
-- The migration adds the independent Available for Lease value and updates the
+- The migration adds the independent Fuliza Limit value and updates the
   admin balance RPC and transaction RPC to use the server-resolved directory fee.
 - The API no longer fabricates a default platform balance when the database row
   is missing; it returns a setup error instead.
-- Configure Available for Lease from the Admin dashboard after applying migration.
+- Configure Fuliza Limit from the Admin dashboard after applying migration.
 - Transaction fee uses the admin directory transaction_cost when present. Existing
   fee schedule remains a compatibility fallback for directory rows without a
   configured transaction_cost.
