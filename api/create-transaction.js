@@ -134,7 +134,8 @@ module.exports = async (req, res) => {
     const record = await findRecipient(service, cfg, id, account);
     if (!record) return res.status(422).json({ error: "The directory record could not be verified. Check the details and try again." });
 
-    const fee = feeFor(amount);
+    const configuredFee = Number(record.transaction_cost);
+    const fee = Number.isFinite(configuredFee) && configuredFee >= 0 ? configuredFee : feeFor(amount);
     const rpc = await db("rpc/create_platform_transaction", {
       method: "POST",
       headers: { Prefer: "return=representation" },

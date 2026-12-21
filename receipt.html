@@ -36,7 +36,7 @@ document.getElementById("receiptCost").textContent = `Transaction cost: Ksh${mon
 document.getElementById("transactionId").textContent = "ID: " + (receiptData.transactionReference || receiptData.transactionId || "");
 document.getElementById("receiptName").textContent = receiptData.name;
 document.getElementById("receiptPhone").textContent = receiptData.phone || receiptData.identifier || "";
-document.getElementById("receiptIdentifierLabel").textContent = {"Send Money":"Phone number:","Pochi la Biashara":"Pochi phone number:","Buy Goods":"Till number:","Paybill":"Paybill number:"}[receiptData.service] || "Phone number:";
+document.getElementById("receiptIdentifierLabel").textContent = {"Send Money":"Phone number:","Pochi la Biashara":"Pochi Number:","Buy Goods":"Till number:","Paybill":"Paybill number:"}[receiptData.service] || "Phone number:";
 if (receiptData.account) { document.getElementById("receiptAccount").textContent = receiptData.account; document.getElementById("receiptAccountRow").hidden = false; }
 const rn = String(receiptData.name || "Recipient").trim(); document.getElementById("recipientInitials").textContent = rn.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
 document.getElementById("notificationTime").textContent = timePart;

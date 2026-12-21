@@ -24,10 +24,10 @@
     (idInput.closest(".field") || idInput.parentElement).insertAdjacentElement("afterend", hint);
     if (accountInput) {
       const label = document.querySelector(".account-label");
-      if (label) label.textContent = "Account name (Business name)";
+      if (label) label.textContent = "Registered Business Name";
       accountInput.placeholder = "Business name appears here";
       accountInput.readOnly = true;
-      accountInput.setAttribute("aria-label", "Account name (Business name)");
+      accountInput.setAttribute("aria-label", "Registered Business Name");
     }
   }
 
@@ -40,31 +40,28 @@
   };
   const accountValue = () => accountInput ? accountInput.value.trim() : "";
 
-  // Keep the balance mask in sync with the home-screen eye toggle.
+  // All payment screens read the same server-managed balance record.
   const balanceNodes = document.querySelectorAll(".balance");
+  let sharedBalanceText = "";
   function syncBalanceVisibility() {
     const hidden = localStorage.getItem("gwenoBalancesHidden") === "1";
     balanceNodes.forEach(node => {
+      node.textContent = hidden ? "M-Pesa Balance: KSh ••••••  |  Available for Lease: KSh ••••••" : sharedBalanceText || "Balance unavailable";
       node.classList.toggle("balance-hidden", hidden);
-      if (node.dataset.originalText === undefined) node.dataset.originalText = node.textContent;
-      node.textContent = hidden ? "Balance: Ksh ******  - Fuliza: ******" : node.dataset.originalText;
     });
   }
-  syncBalanceVisibility();
   (async function refreshSharedBalance(){
     try {
       const response = await fetch("/api/platform-balance", {cache:"no-store"});
-      if (!response.ok) return;
+      if (!response.ok) throw new Error("Balance unavailable");
       const data = await response.json();
-      const amount = Number(data.balance);
-      if (!Number.isFinite(amount)) return;
-      const formatted = amount.toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
-      balanceNodes.forEach(node => {
-        const label = node.textContent.toLowerCase().includes("available") ? "Available M-PESA balance: Ksh " : "Balance: Ksh ";
-        node.dataset.originalText = label + formatted;
-        node.textContent = localStorage.getItem("gwenoBalancesHidden") === "1" ? "Balance: Ksh ******  - Fuliza: ******" : node.dataset.originalText;
-      });
-    } catch (_) {}
+      const fmt = value => Number(value || 0).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
+      sharedBalanceText = `M-Pesa Balance: KSh ${fmt(data.balance)}  |  Available for Lease: KSh ${fmt(data.availableForLease)}`;
+      syncBalanceVisibility();
+    } catch (_) {
+      sharedBalanceText = "M-Pesa Balance: unavailable  |  Available for Lease: unavailable";
+      syncBalanceVisibility();
+    }
   })();
   window.addEventListener("storage", event => {
     if (event.key === "gwenoBalancesHidden") syncBalanceVisibility();

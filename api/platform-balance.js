@@ -24,15 +24,16 @@ module.exports = async (req, res) => {
   if (req.method !== "GET" && !isAdmin(req)) return res.status(401).json({ error:"Admin login required." });
   try {
     if (req.method === "GET") {
-      const rows = await supabase("gweno_platform_balance?select=balance,currency,updated_at&id=eq.1&limit=1");
-      return res.status(200).json({ balance:Number(rows?.[0]?.balance ?? 456233), currency:rows?.[0]?.currency || "KES", updatedAt:rows?.[0]?.updated_at || null });
+      const rows = await supabase("gweno_platform_balance?select=balance,available_for_lease,currency,updated_at&id=eq.1&limit=1");
+      if (!rows?.[0]) return res.status(503).json({ error:"Platform balance is not initialized. Run the platform balance migration." });
+      return res.status(200).json({ balance:Number(rows[0].balance), availableForLease:Number(rows[0].available_for_lease || 0), currency:rows[0].currency || "KES", updatedAt:rows[0].updated_at || null });
     }
     if (req.method === "POST") {
       const body = req.body || {}, action = String(body.action || ""), amount = Number(body.amount);
-      if (!["add", "set"].includes(action) || !Number.isFinite(amount) || amount <= 0 || amount > 100000000000) return res.status(400).json({ error:"Enter a valid positive KES amount and choose Add or Set." });
+      if (!["add", "set", "lease_add", "lease_set"].includes(action) || !Number.isFinite(amount) || amount < 0 || amount > 100000000000 || (action !== "lease_set" && amount === 0)) return res.status(400).json({ error:"Enter a valid positive KES amount and choose Add or Set." });
       const result = await supabase("rpc/admin_adjust_platform_balance", { method:"POST", body:JSON.stringify({ p_action:action, p_amount:amount }) });
       const row = Array.isArray(result) ? result[0] : result;
-      return res.status(200).json({ balance:Number(row?.balance ?? row?.new_balance), currency:"KES", action });
+      return res.status(200).json({ balance:Number(row?.balance ?? row?.new_balance), availableForLease:Number(row?.available_for_lease ?? 0), currency:"KES", action });
     }
     res.setHeader("Allow", "GET, POST"); return res.status(405).json({ error:"Method not allowed." });
   } catch (error) { return res.status(500).json({ error:error.message || "Could not update platform balance." }); }
