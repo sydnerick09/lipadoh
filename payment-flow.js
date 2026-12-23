@@ -49,6 +49,11 @@
       node.textContent = hidden ? "M-Pesa Balance: KSh ••••••  |  Fuliza Limit: KSh ••••••" : sharedBalanceText || "Balance unavailable";
       node.classList.toggle("balance-hidden", hidden);
     });
+    const mpesaMethodBalance = document.querySelector(".method.selected .method-sub");
+    if (mpesaMethodBalance && /ksh/i.test(mpesaMethodBalance.textContent) && sharedBalanceText) {
+      const match = sharedBalanceText.match(/M-Pesa Balance: KSh ([^|]+)/);
+      if (match) mpesaMethodBalance.textContent = hidden ? "Ksh. ••••••" : `Ksh. ${match[1].trim()}`;
+    }
   }
   (async function refreshSharedBalance(){
     try {
@@ -58,6 +63,11 @@
       const fmt = value => Number(value || 0).toLocaleString("en-KE", {minimumFractionDigits:2, maximumFractionDigits:2});
       sharedBalanceText = `M-Pesa Balance: KSh ${fmt(data.balance)}  |  Fuliza Limit: KSh ${fmt(data.fulizaLimit)}`;
       syncBalanceVisibility();
+      const mpesaMethodBalance = document.querySelector(".method.selected .method-sub");
+      if (mpesaMethodBalance && /ksh/i.test(mpesaMethodBalance.textContent)) {
+        mpesaMethodBalance.textContent = localStorage.getItem("gwenoBalancesHidden") === "1"
+          ? "Ksh. ••••••" : `Ksh. ${fmt(data.balance)}`;
+      }
     } catch (_) {
       sharedBalanceText = "M-Pesa Balance: unavailable  |  Fuliza Limit: unavailable";
       syncBalanceVisibility();

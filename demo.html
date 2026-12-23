@@ -89,7 +89,7 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
     <div id="extra-messages"></div>
     <div class="message-time" id="first-time"></div>
     <article class="message message-one">
-      <p>ULLHH5O3MQ Confirmed. Ksh480.00 sent to ZIIDI on 11/12/26 at 6:49 AM New M-PESA balance is Ksh65,401.01. Transaction cost, Ksh7.00. Amount you can transact within the day is 496,947.00. See all your balances now <a href="#">https://saf.cx/kWQpy</a>.</p>
+      <p>ULLHH5O3MQ Confirmed. Ksh480.00 sent to ZIIDI on 11/12/26 at 6:49 AM New M-PESA balance is KshLoading…. Transaction cost, Ksh7.00. Amount you can transact within the day is 496,947.00. See all your balances now <a href="#">https://saf.cx/kWQpy</a>.</p>
       <div class="tap-preview" role="button" tabindex="0"><span class="tap-icon">↻</span><span class="tap-text">Tap to load preview</span></div>
     </article>
     <div class="message-time second" id="second-time"></div>
@@ -107,24 +107,24 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
 </main>
 <script>
 const messages = [
-  "UL8H7K2P9A Confirmed. Ksh90.00 sent to HENRY MUGAI 0712***431 on 12/12/26 at 12:45 PM. New M-PESA balance is Ksh31,910.00. Transaction cost, Ksh0.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H4M8Q2B Confirmed. You have received Ksh3,500.00 from NJERI WANJIKU 0721***492 on 12/12/26 at 12:20 PM. New M-PESA balance is Ksh35,410.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H9R3L6C Confirmed. Ksh2,800.00 sent to BRIAN KIPTOO 0703***621 on 12/12/26 at 11:55 AM. New M-PESA balance is Ksh32,610.00. Transaction cost, Ksh23.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H2T7N5D Confirmed. You have received Ksh2,400.00 from MERCY ATIENO 0791***842 on 12/12/26 at 11:30 AM. New M-PESA balance is Ksh35,010.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
- "UL8HEA67W9 Confirmed. Ksh2,500.00 sent to GWENO 1070732 on 12/12/26 at 10:55 AM. New M-PESA balance is Ksh451,300.00. Transaction cost, Ksh0.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H3XAU6O Confirmed. You have received Ksh23,000.00 from GWENO on 12/12/26 at 10:20 AM. New M-PESA balance is Ksh,474,300.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H8B5K3G Confirmed. Ksh2,200.00 sent to SAMUEL OTIENO 0708***517 on 12/12/26 at 9:45 AM. New M-PESA balance is Ksh33,610.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H5C2R7H Confirmed. You have received Ksh3,000.00 from ANN MUTHONI 0726***391 on 12/12/26 at 9:10 AM. New M-PESA balance is Ksh36,610.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H1F6V4J Confirmed. Ksh2,500.00 sent to DAVID OCHIENG 0715***726 on 12/12/26 at 8:35 AM. New M-PESA balance is Ksh34,110.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H7H3D9K Confirmed. You have received Ksh2,700.00 from LYDIA WAMBUI 0795***213 on 12/12/26 at 7:50 AM. New M-PESA balance is Ksh36,810.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6irx",
-  "UL8H4N8S2L Confirmed. Ksh3,800.00 sent to PETER KAMAU 0701***583 on 12/12/26 at 7:10 AM. New M-PESA balance is Ksh33,010.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H9P2Y6M Confirmed. You have received Ksh2,000.00 from GRACE AKINYI 0729***451 on 12/12/26 at 6:20 AM. New M-PESA balance is Ksh35,010.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H3P9R5W Confirmed. Ksh2,600.00 sent to ALICE NYAMBURA 0723***815 on 12/12/26 at 5:58 AM. New  M-PESA balance is Ksh32,600.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H8T4K1N Confirmed. You have received Ksh2,400.00 from MICHAEL OTIENO 0706***394 on 12/12/26 at 6:02 AM. New  M-PESA balance is Ksh35,000.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H5V2L7C Confirmed. Ksh3,100.00 sent to ESTHER WANJIRU 0792***561 on 12/12/26 at 6:05 AM. New  M-PESA balance is Ksh31,900.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H9B6X3H Confirmed. You have received Ksh2,800.00 from COLLINS KIPROTICH 0719***427 on 12/12/26 at 6:08 AM. New  M-PESA balance is Ksh34,700.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
-  "UL8H2N7F4Y Confirmed. Ksh2,200.00 sent to PURITY AKINYI 0728***639 on 12/12/26 at 6:11 AM. New  M-PESA balance is Ksh32,500.00. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
-  "UL8H4W8C5Z Confirmed. You have received Ksh3,500.00 from DENNIS MWANGI 0705***218 on 12/12/26 at 6:15 AM. New  M-PESA balance is Ksh36,000.00. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir"
+  "UL8H7K2P9A Confirmed. Ksh90.00 sent to HENRY MUGAI 0712***431 on 12/12/26 at 12:45 PM. New M-PESA balance is KshLoading…. Transaction cost, Ksh0.00. Amount you can transact within the day is 499,157.00.",
+  "UL8H4M8Q2B Confirmed. You have received Ksh3,500.00 from NJERI WANJIKU 0721***492 on 12/12/26 at 12:20 PM. New M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
+  "UL8H9R3L6C Confirmed. Ksh2,800.00 sent to BRIAN KIPTOO 0703***621 on 12/12/26 at 11:55 AM. New M-PESA balance is KshLoading…. Transaction cost, Ksh23.00. Amount you can transact within the day is 499,157.00.",
+  "UL8H2T7N5D Confirmed. You have received Ksh2,400.00 from MERCY ATIENO 0791***842 on 12/12/26 at 11:30 AM. New M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
+ "UL8HEA67W9 Confirmed. Ksh2,500.00 sent to GWENO 1070732 on 12/12/26 at 10:55 AM. New M-PESA balance is KshLoading…. Transaction cost, Ksh0.00. Amount you can transact within the day is 499,157.00.",
+  "UL8H3XAU6O Confirmed. You have received Ksh23,000.00 from GWENO on 12/12/26 at 10:20 AM. New M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
+  "UL8H8B5K3G Confirmed. Ksh2,200.00 sent to SAMUEL OTIENO 0708***517 on 12/12/26 at 9:45 AM. New M-PESA balance is KshLoading…. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
+  "UL8H5C2R7H Confirmed. You have received Ksh3,000.00 from ANN MUTHONI 0726***391 on 12/12/26 at 9:10 AM. New M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
+  "UL8H1F6V4J Confirmed. Ksh2,500.00 sent to DAVID OCHIENG 0715***726 on 12/12/26 at 8:35 AM. New M-PESA balance is KshLoading…. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
+  "UL8H7H3D9K Confirmed. You have received Ksh2,700.00 from LYDIA WAMBUI 0795***213 on 12/12/26 at 7:50 AM. New M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6irx",
+  "UL8H4N8S2L Confirmed. Ksh3,800.00 sent to PETER KAMAU 0701***583 on 12/12/26 at 7:10 AM. New M-PESA balance is KshLoading…. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
+  "UL8H9P2Y6M Confirmed. You have received Ksh2,000.00 from GRACE AKINYI 0729***451 on 12/12/26 at 6:20 AM. New M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
+  "UL8H3P9R5W Confirmed. Ksh2,600.00 sent to ALICE NYAMBURA 0723***815 on 12/12/26 at 5:58 AM. New  M-PESA balance is KshLoading…. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
+  "UL8H8T4K1N Confirmed. You have received Ksh2,400.00 from MICHAEL OTIENO 0706***394 on 12/12/26 at 6:02 AM. New  M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
+  "UL8H5V2L7C Confirmed. Ksh3,100.00 sent to ESTHER WANJIRU 0792***561 on 12/12/26 at 6:05 AM. New  M-PESA balance is KshLoading…. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
+  "UL8H9B6X3H Confirmed. You have received Ksh2,800.00 from COLLINS KIPROTICH 0719***427 on 12/12/26 at 6:08 AM. New  M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",
+  "UL8H2N7F4Y Confirmed. Ksh2,200.00 sent to PURITY AKINYI 0728***639 on 12/12/26 at 6:11 AM. New  M-PESA balance is KshLoading…. Transaction cost, Ksh56.00. Amount you can transact within the day is 499,157.00.",
+  "UL8H4W8C5Z Confirmed. You have received Ksh3,500.00 from DENNIS MWANGI 0705***218 on 12/12/26 at 6:15 AM. New  M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir"
 ];
 function parseMpesaDateTime(text) {
   const m = String(text).match(/on\s+(\d{1,2})\/(\d{1,2})\/(\d{2})\s+at\s+(\d{1,2}):(\d{2})\s*(AM|PM)/i);
@@ -230,31 +230,65 @@ messages.forEach((item, index) => {
   group.appendChild(bubble);
   extraMessages.appendChild(group);
 });
-// Rebase the hardcoded demo message balances against the current shared platform
-// balance. The list is newest-first: walk backwards to derive each older balance.
+// Rebase the sample conversation against the current admin-managed balance.
+// The message array is newest-first. The final (oldest) array entry is anchored
+// to the admin balance, then newer balances are calculated by applying each
+// subsequent transaction in chronological order.
 (async function syncHistoricalBalances(){
+  const money = value => Number(value).toLocaleString("en-KE", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2
+  });
+  const setBalance = (text, value) => text.replace(
+    /New\s+M-PESA balance is Ksh\s*(?:[\d,]+(?:\.\d{1,2})?|Loading…|Unavailable)/i,
+    `New M-PESA balance is Ksh ${money(value)}`
+  );
+  const transactionEffect = text => {
+    const outgoing = text.match(/Ksh\s*([\d,]+(?:\.\d{1,2})?)\s+sent\s+to/i);
+    const incoming = text.match(/received\s+Ksh\s*([\d,]+(?:\.\d{1,2})?)/i);
+    if (outgoing) {
+      const feeMatch = text.match(/Transaction cost,\s*Ksh\s*([\d,]+(?:\.\d{1,2})?)/i);
+      return -(Number(outgoing[1].replace(/,/g,"")) + Number((feeMatch?.[1] || "0").replace(/,/g,"")));
+    }
+    if (incoming) return Number(incoming[1].replace(/,/g,""));
+    return 0;
+  };
   try {
     const response = await fetch("/api/platform-balance", {cache:"no-store"});
-    if (!response.ok) return;
+    if (!response.ok) throw new Error("Shared balance unavailable");
     const data = await response.json();
     let running = Number(data.balance);
-    if (!Number.isFinite(running)) return;
-    for (let i = 0; i < messages.length && i < historicalParagraphs.length; i++) {
-      const original = String(messages[i] || "");
-      const updated = original.replace(/New\s+M-PESA balance is Ksh\s*[\d,]+(?:\.\d{1,2})?/i, `New M-PESA balance is Ksh${running.toLocaleString("en-KE",{minimumFractionDigits:2,maximumFractionDigits:2})}`);
+    if (!Number.isFinite(running)) throw new Error("Invalid shared balance");
+
+    for (let i = messages.length - 1; i >= 0 && i < historicalParagraphs.length; i--) {
+      if (i < messages.length - 1) running += transactionEffect(messages[i]);
+      const updated = setBalance(String(messages[i] || ""), running);
       historicalParagraphs[i].textContent = updated;
       const item = demoItems[i];
       if (item) { item.template = updated; item.currentText = updated; }
-      const outgoing = original.match(/Ksh\s*([\d,]+(?:\.\d{1,2})?)\s+sent\s+to/i);
-      const incoming = original.match(/received\s+Ksh\s*([\d,]+(?:\.\d{1,2})?)/i);
-      if (outgoing) {
-        const feeMatch = original.match(/Transaction cost,\s*Ksh\s*([\d,]+(?:\.\d{1,2})?)/i);
-        running += Number(outgoing[1].replace(/,/g,"")) + Number((feeMatch?.[1] || "0").replace(/,/g,""));
-      } else if (incoming) {
-        running -= Number(incoming[1].replace(/,/g,""));
+    }
+
+    // The fixed 11/12 bubble predates the 12/12 history. Derive its post-payment
+    // balance by reversing the oldest 12/12 transaction from the admin anchor.
+    const oldest = String(messages[messages.length - 1] || "");
+    const oldestEffect = transactionEffect(oldest);
+    const priorBalance = Number(data.balance) - oldestEffect;
+    const firstParagraph = document.querySelector(".message-one p");
+    if (firstParagraph) {
+      const firstTextNode = [...firstParagraph.childNodes].find(node => node.nodeType === 3);
+      if (firstTextNode) {
+        firstTextNode.textContent = setBalance(firstTextNode.textContent, priorBalance);
       }
     }
-  } catch (_) { /* Keep original sample balances if the public balance endpoint is unavailable. */ }
+  } catch (_) {
+    historicalParagraphs.forEach(paragraph => {
+      paragraph.textContent = paragraph.textContent.replace(/New\s+M-PESA balance is Ksh\s*(?:[\d,]+(?:\.\d{1,2})?|Loading…)/i, "New M-PESA balance is Ksh Unavailable");
+    });
+    const firstParagraph = document.querySelector(".message-one p");
+    if (firstParagraph) {
+      const firstTextNode = [...firstParagraph.childNodes].find(node => node.nodeType === 3);
+      if (firstTextNode) firstTextNode.textContent = firstTextNode.textContent.replace(/New\s+M-PESA balance is Ksh\s*(?:[\d,]+(?:\.\d{1,2})?|Loading…)/i, "New M-PESA balance is Ksh Unavailable");
+    }
+  }
 })();
 // Static bubble: capture its text nodes so the link element is never rebuilt.
 (() => {

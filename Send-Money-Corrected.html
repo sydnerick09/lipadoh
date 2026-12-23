@@ -35,7 +35,7 @@ section{flex-shrink:0}.section-title{display:flex;align-items:center;justify-con
 <button class="icon-btn" type="button" aria-label="Choose contact" onclick="alert('Contact picker is available on a supported device.')"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="2" width="24" height="28" rx="7"/><circle cx="16" cy="12" r="4" stroke="#d84e82"/><path d="M8 25c1-6 15-6 16 0" stroke="#d84e82"/></svg></button><span class="vline"></span>
 <button class="icon-btn" type="button" aria-label="Scan QR code" onclick="alert('QR scanner requires camera access in the app.')"><svg viewBox="0 0 32 32" fill="none" stroke-width="2.2"><path d="M4 11V5h6M22 5h6v6M28 21v6h-6M10 27H4v-6" stroke="#d84e82"/><path d="M7 8h7v7H7zM18 8h7v7h-7zM7 18h7v7H7zM19 19h2v2h-2zM23 18h3v3h-3zM18 24h3v2h-3zM24 24h2v2h-2z" stroke="#39a65a"/></svg></button></div></div>
 <div class="field amount"><label for="amount">Enter Amount</label><div class="input-wrap"><input id="amount" type="number" inputmode="decimal" min="1" placeholder="0"><span class="currency">Ksh</span></div></div>
-<div class="balance">Available M-PESA balance: Ksh 451,765.30</div>
+<div class="balance">\1Loading…</div>
 <h2 class="payment-title">Select Payment Method</h2>
 <div class="methods"><button class="method selected" type="button" data-method="mpesa"><span class="mpesa-mark" aria-label="M-PESA logo"><svg viewBox="0 0 36 25" aria-hidden="true"><path d="M2 19.5c5.8-.2 9.3-2.7 13.3-7.2l5.1-5.7c1.1-1.2 2.6-1.4 4-.5l9.3 6.1-6.1 6.3c-2.4 2.5-5.3 3.1-9.1 2.3l-5.4-1.1c-3.3-.7-6.8.2-11.1-.2Z" fill="#c83d45"/><path d="M2 19.5c4.8-.2 7.5-1.1 10.4-3.1l4.1 3.6c-4.4 1.5-8.7 1.1-14.5-.5Z" fill="#a92e39"/></svg></span><span><strong>M-PESA</strong><small>Bal. Ksh. 0.0</small></span><span class="tick">✓</span></button>
 <button class="method" type="button" data-method="shiriki"><span class="shiriki-mark">S</span><span><strong>Shiriki Pay</strong><small>Select</small></span></button></div>
@@ -71,4 +71,17 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 }));
 document.querySelectorAll('.fav').forEach((b,i)=>b.addEventListener('click',()=>{if(i===0){phone.focus()}else if(b.dataset.number){phone.value=b.dataset.number;validate()}}));
 go.addEventListener('click',()=>{if(!go.disabled)alert('Please confirm the recipient and payment details.')});
-</script></body></html>
+</script><script>
+(async function(){
+  const node = document.querySelector('.balance');
+  if (!node) return;
+  try {
+    const response = await fetch('/api/platform-balance',{cache:'no-store'});
+    if (!response.ok) throw new Error('Balance unavailable');
+    const data = await response.json();
+    const value = Number(data.balance || 0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    node.textContent = 'Available M-PESA balance: Ksh ' + (localStorage.getItem('gwenoBalancesHidden') === '1' ? '••••••' : value);
+  } catch (_) { node.textContent = 'Available M-PESA balance: Unavailable'; }
+})();
+</script>
+</body></html>

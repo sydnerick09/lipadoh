@@ -229,7 +229,7 @@ body[data-transfer-type="pochi"] #pochiPanel{display:block;}
           <input id="amount" type="number" inputmode="decimal" min="1" placeholder="0">
           <span class="currency">Ksh</span>
         </div>
-        <p class="balance">Available M-PESA balance: Ksh <strong id="balanceValue">451,765.30</strong></p>
+        <p class="balance">Available M-PESA balance: Ksh <strong id="balanceValue">Loading…</strong></p>
       </section>
 
       <section class="payment-section">
@@ -363,6 +363,24 @@ body[data-transfer-type="pochi"] #pochiPanel{display:block;}
     if (continueButton.disabled) return;
     window.dispatchEvent(new CustomEvent('payment:continue', {detail:{flow:'send',phoneNumber:phone.value.trim(),amount:Number(amount.value),paymentMethod:selectedMethod}}));
     notify(`Continue with Mobile · ${selectedMethod}`);
+  });
+
+  // All non-airtime M-PESA balance displays use the shared admin-managed balance.
+  async function refreshSendMoneyBalance() {
+    const balanceNode = document.getElementById('balanceValue');
+    try {
+      const response = await fetch('/api/platform-balance', {cache:'no-store'});
+      if (!response.ok) throw new Error('Balance unavailable');
+      const data = await response.json();
+      const hidden = localStorage.getItem('gwenoBalancesHidden') === '1';
+      balanceNode.textContent = hidden ? '••••••' : Number(data.balance || 0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+    } catch (_) {
+      balanceNode.textContent = 'Unavailable';
+    }
+  }
+  refreshSendMoneyBalance();
+  window.addEventListener('storage', event => {
+    if (event.key === 'gwenoBalancesHidden') refreshSendMoneyBalance();
   });
 
   // Pochi uses the existing dedicated Supabase directory and transaction API.
