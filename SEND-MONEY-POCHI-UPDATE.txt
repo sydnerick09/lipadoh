@@ -1,0 +1,18 @@
+SEND MONEY / POCHI INLINE UPDATE
+
+Updated file:
+- send-money.html
+
+Changes:
+- Pochi la Biashara now displays inside the existing Send Money page; no iframe or page-slide navigation is used.
+- The Send Money heading remains visible for Mobile number, Pochi la Biashara, and International.
+- Selecting Pochi highlights its tab and displays the Pochi form below the tabs.
+- The Pochi form retains the existing recipient lookup, amount validation, payment-method selection, shared balance lookup, transaction creation, and receipt handoff behaviour.
+- Pochi lookup continues to call /api/public-lookup?type=pochi and transaction submission continues to call /api/create-transaction with service "Pochi la Biashara".
+- The existing backend, SQL, admin panel, transaction history, and balance logic were left unchanged.
+- International continues to show the existing Coming Soon notification.
+
+Important backend behaviour observed in the supplied project:
+The existing /api/create-transaction implementation records a platform transaction through the Supabase RPC create_platform_transaction and returns the receipt data. The response marks the transaction as a demo transaction (isDemo: true). It does not initiate a live Safaricom STK Push/payment request. This update preserves that existing behaviour rather than introducing a new payment gateway.
+
+The original pochi.html file is retained for compatibility with any existing direct links, but send-money.html no longer embeds or navigates to it when Pochi is selected.
