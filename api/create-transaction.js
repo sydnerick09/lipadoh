@@ -14,7 +14,7 @@ const DIRECTORIES = {
 function createTransactionReference() {
   let suffix = "";
   for (let i = 0; i < 6; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
-  return `ULLH${suffix}`;
+  return `ULPH${suffix}`;
 }
 
 function feeFor(amount) {
