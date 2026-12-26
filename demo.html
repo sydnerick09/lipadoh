@@ -24,7 +24,7 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
 .contact-name { font-size: 22px; font-weight: 600; color: #e0e4dc; letter-spacing: -.35px; line-height: 1; }
 .menu { margin-left: auto; width: 24px; text-align: center; color: #d9ded5; font-size: 28px; line-height: 1; position: relative; }
 .menu:after { content: ""; position: absolute; right: -2px; top: -5px; width: 7px; height: 7px; border-radius: 50%; background: #efb1b9; }
-.messages { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 5px 12px calc(112px + env(safe-area-inset-bottom)); scrollbar-width: none; touch-action: pan-y; }
+.messages { --text-scale: 1; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 5px 12px calc(112px + env(safe-area-inset-bottom)); scrollbar-width: none; touch-action: pan-y; }
 .reply-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #20231b; background-color: #20231b; border-radius: 22px 22px 0 0; padding: 17px 18px calc(18px + env(safe-area-inset-bottom)) 20px; box-shadow: none; }
 .reply-footer p { margin: 0; color: #e6e9e2; font-size: 18px; line-height: 1.49; letter-spacing: -.25px; overflow-wrap: anywhere; }
 .reply-footer a { color: #a7e8a0; text-decoration: underline; text-underline-offset: 2px; }
@@ -35,7 +35,7 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
 .unread-separator .unread-line { flex: 1; height: 1px; background: #5a625a; }
 .unread-separator .unread-text { color: #a8b0a8; font-size: 13px; white-space: nowrap; }
 .message { display: block; width: 68%; max-width: 100%; margin: 0 0 3px; padding: 13px 17px 13px 20px; border-radius: 0 27px 27px 6px; background: var(--bubble); color: var(--text); font-size: var(--bubble-font); line-height: var(--bubble-line); letter-spacing: -.25px; overflow-wrap: anywhere; }
-.message p { margin: 0; }
+.message p { margin: 0; font-size: calc(var(--bubble-font) * var(--text-scale, 1)); line-height: calc(var(--bubble-line) * var(--text-scale, 1)); }
 .message, .sticker-attachment {
   transform-origin: left center;
   animation: messageZoomIn 420ms cubic-bezier(.2,.8,.2,1) both;
@@ -44,6 +44,19 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
   from { opacity: 0; transform: scale(.94); }
   to { opacity: 1; transform: scale(1); }
 }
+
+/* Long-press message context popup */
+.context-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(5,7,5,.48); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; transition: opacity 150ms ease; }
+.context-backdrop.visible { opacity: 1; }
+.context-popup { position: fixed; z-index: 1001; width: min(500px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); overflow-y: auto; transform: scale(.95); opacity: 0; transform-origin: top center; transition: opacity 160ms ease, transform 160ms ease; filter: drop-shadow(0 12px 30px rgba(0,0,0,.38)); }
+.context-popup.visible { opacity: 1; transform: scale(1); }
+.context-preview { background: #20231b; color: #e6e9e2; border-radius: 24px; padding: 13px 20px 15px; font-size: 20px; line-height: 1.49; letter-spacing: -.3px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.context-menu-list { width: min(320px, 100%); margin-top: 8px; background: #241f19; border: 1px solid #ffffff12; border-radius: 26px; padding: 5px 0; overflow: hidden; }
+.context-menu-item { min-height: 62px; display: flex; align-items: center; gap: 20px; padding: 0 21px; color: #f0eee8; font-size: 18px; font-weight: 500; cursor: pointer; user-select: none; }
+.context-menu-item:active { background: #39372d; }
+.context-menu-item svg { width: 27px; height: 27px; flex: 0 0 27px; fill: none; stroke: #e6e9e2; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.context-popup.above { transform-origin: bottom center; }
+@media (prefers-reduced-motion: reduce) { .context-backdrop, .context-popup { transition: none; } }
 @media (prefers-reduced-motion: reduce) {
   .message, .sticker-attachment { animation: none; }
 }
@@ -368,6 +381,94 @@ assignDemoOffsets(); syncAllTimes();
 loadTransaction();
 const transactionTimeTimer = window.setInterval(() => { renderUnreadOrTime(); syncAllTimes(); }, 5000);
 window.addEventListener("pagehide", () => window.clearInterval(transactionTimeTimer), {once:true});
+
+// Pinch-to-zoom typography: only message text reflows; bubbles and header are not transformed.
+(() => {
+  const list = document.querySelector('.messages');
+  if (!list) return;
+  let scale = 1;
+  try { const saved = Number(localStorage.getItem('demoChatTextScale')); if (Number.isFinite(saved) && saved >= .8 && saved <= 1.8) scale = saved; } catch (_) {}
+  const apply = () => { list.style.setProperty('--text-scale', String(scale)); };
+  apply();
+  let startDistance = 0, startScale = scale;
+  const distance = touches => Math.hypot(touches[0].clientX-touches[1].clientX, touches[0].clientY-touches[1].clientY);
+  list.addEventListener('touchstart', e => { if (e.touches.length === 2) { startDistance = distance(e.touches); startScale = scale; } }, {passive:true});
+  list.addEventListener('touchmove', e => {
+    if (e.touches.length !== 2 || !startDistance) return;
+    const next = Math.max(.8, Math.min(1.8, startScale * distance(e.touches) / startDistance));
+    scale = next; apply();
+  }, {passive:true});
+  list.addEventListener('touchend', e => { if (e.touches.length < 2 && startDistance) { startDistance = 0; try { localStorage.setItem('demoChatTextScale', String(scale)); } catch (_) {} } }, {passive:true});
+})();
+
+// Google Messages-style anchored long-press popup.
+(() => {
+  const list = document.querySelector('.messages');
+  if (!list) return;
+  let backdrop = null, popup = null, pressTimer = null, pressTarget = null, startX = 0, startY = 0;
+  const icons = {
+    Forward:'<path d="M4 16v-2a5 5 0 0 1 5-5h14"/><path d="m17 3 7 6-7 6"/>',
+    Copy:'<rect x="10" y="4" width="15" height="19" rx="2"/><path d="M6 9H5a2 2 0 0 0-2 2v16h15v-2"/>',
+    Star:'<path d="m16 2 4.2 8.5 9.3 1.4-6.7 6.5 1.6 9.2-8.4-4.4-8.4 4.4 1.6-9.2-6.7-6.5 9.3-1.4z"/>',
+    Delete:'<path d="M4 7h24M11 7V4h10v3M7 7l2 21h14l2-21M13 12v11M19 12v11"/>',
+    'Select more':'<path d="m3 9 3 3 5-6M15 9h14M3 22l3 3 5-6M15 22h14"/>',
+    Info:'<circle cx="16" cy="16" r="13"/><path d="M16 14v9M16 8h.01"/>'
+  };
+  function close() {
+    if (!backdrop) return;
+    backdrop.classList.remove('visible'); popup?.classList.remove('visible');
+    const b=backdrop, p=popup; backdrop=null; popup=null;
+    setTimeout(() => { b.remove(); p?.remove(); }, 180);
+  }
+  function show(message) {
+    close();
+    const rect = message.getBoundingClientRect();
+    const text = message.querySelector('p')?.innerText || message.innerText || '';
+    backdrop = document.createElement('div'); backdrop.className='context-backdrop';
+    popup = document.createElement('div'); popup.className='context-popup'; popup.setAttribute('role','menu');
+    const preview=document.createElement('div'); preview.className='context-preview'; preview.textContent=text;
+    const menu=document.createElement('div'); menu.className='context-menu-list';
+    ['Forward','Copy','Star','Delete','Select more','Info'].forEach(label => {
+      const item=document.createElement('div'); item.className='context-menu-item'; item.setAttribute('role','menuitem');
+      item.innerHTML=`<svg viewBox="0 0 32 32" aria-hidden="true">${icons[label]}</svg><span>${label}</span>`;
+      item.addEventListener('click', async () => {
+        if (label==='Copy') { try { await navigator.clipboard.writeText(text); } catch (_) { const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } }
+        else if (label==='Star') message.classList.toggle('starred-message');
+        else if (label==='Delete') message.remove();
+        else if (label==='Forward') { try { await navigator.clipboard.writeText(text); } catch (_) {} }
+        else if (label==='Info') { message.dataset.messageInfo='Selected message'; }
+        else if (label==='Select more') message.classList.toggle('selected-message');
+        close();
+      });
+      menu.appendChild(item);
+    });
+    popup.append(preview,menu); document.body.append(backdrop,popup);
+    backdrop.addEventListener('click',close);
+    // Measure after insertion, then anchor to the message and flip if needed.
+    const margin=12, edge=16, vw=window.innerWidth, vh=window.innerHeight;
+    const width=Math.min(500,vw-edge*2); popup.style.width=width+'px';
+    const popupHeight=popup.getBoundingClientRect().height;
+    const below=vh-rect.bottom, above=rect.top;
+    let top;
+    if (below >= popupHeight+margin) top=rect.bottom+margin;
+    else if (above >= popupHeight+margin) top=rect.top-popupHeight-margin;
+    else top = below >= above ? rect.bottom+margin : rect.top-popupHeight-margin;
+    top=Math.max(edge,Math.min(vh-popupHeight-edge,top));
+    let left=Math.max(edge,Math.min(vw-width-edge,rect.left));
+    popup.style.left=left+'px'; popup.style.top=top+'px';
+    if (top < rect.top) popup.classList.add('above');
+    requestAnimationFrame(() => { backdrop.classList.add('visible'); popup.classList.add('visible'); });
+  }
+  document.addEventListener('contextmenu', e => { const m=e.target.closest('.message'); if (m) { e.preventDefault(); show(m); } });
+  document.addEventListener('touchstart', e => {
+    const m=e.target.closest('.message'); if (!m || e.touches.length!==1) return;
+    pressTarget=m; startX=e.touches[0].clientX; startY=e.touches[0].clientY;
+    pressTimer=setTimeout(() => { if (pressTarget) show(pressTarget); pressTarget=null; }, 520);
+  }, {passive:true});
+  document.addEventListener('touchmove', e => { if (!pressTimer) return; const t=e.touches[0]; if (!t || Math.hypot(t.clientX-startX,t.clientY-startY)>12) { clearTimeout(pressTimer); pressTimer=null; pressTarget=null; } }, {passive:true});
+  ['touchend','touchcancel'].forEach(type => document.addEventListener(type, () => { clearTimeout(pressTimer); pressTimer=null; pressTarget=null; }, {passive:true}));
+  window.addEventListener('resize',close); window.addEventListener('scroll',close,true);
+})();
 </script>
 </body>
 </html>

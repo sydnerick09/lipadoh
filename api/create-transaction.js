@@ -1,7 +1,7 @@
 const { randomInt } = require("crypto");
 const { db } = require("./_lib/supabase");
 
-const REFERENCE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const REFERENCE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const DAILY_LIMIT = Number(process.env.DEMO_DAILY_LIMIT_KSH ?? 500000);
 
 const DIRECTORIES = {
@@ -11,10 +11,33 @@ const DIRECTORIES = {
   "Paybill": { table: "pay_bills", field: "paybill_number", name: "business_name", valid: /^\d{5,20}$/ }
 };
 
-function createTransactionReference() {
+// Transaction references use Nairobi calendar dates, never the server's UTC date.
+// Format: year code + month code + day code + seven cryptographically random characters.
+const YEAR_CODES = "NOPQRSTUVW";
+const MONTH_CODES = "ABCDEFGHIJKL";
+const DAY_CODES = "123456789ABCDEFGHIJKLMNOPQRSTUV";
+
+function nairobiDateParts(value = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Nairobi", year: "numeric", month: "numeric", day: "numeric"
+  }).formatToParts(value);
+  const get = type => Number(parts.find(part => part.type === type)?.value);
+  return { year: get("year"), month: get("month"), day: get("day") };
+}
+
+function createTransactionReference(value = new Date()) {
+  const { year, month, day } = nairobiDateParts(value);
+  const yearCode = YEAR_CODES[year - 2019];
+  const monthCode = MONTH_CODES[month - 1];
+  const dayCode = DAY_CODES[day - 1];
+  if (!yearCode) throw new Error("INVALID YEAR");
+  if (!monthCode) throw new Error("INVALID MONTH - POSSIBLE FAKE");
+  if (!dayCode) throw new Error("INVALID DATE - POSSIBLE FAKE");
   let suffix = "";
-  for (let i = 0; i < 6; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
-  return `ULLH${suffix}`;
+  for (let i = 0; i < 7; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
+  const reference = `${yearCode}${monthCode}${dayCode}${suffix}`;
+  if (reference.length !== 10) throw new Error("INVALID LENGTH");
+  return reference;
 }
 
 function feeFor(amount) {

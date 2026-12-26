@@ -91,7 +91,7 @@
   // Remember recent directory answers so retyping / re-checking a number is instant,
   // and cancel superseded requests so old answers can't slow down or overwrite new ones.
   const lookupCache = new Map();
-  const CACHE_MS = 60000;
+  const CACHE_MS = 5000;
   let inflight = null;
 
   async function fetchRecord(id, account) {
