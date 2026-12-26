@@ -34,15 +34,10 @@ function createTransactionReference(value = new Date()) {
   if (!monthCode) throw new Error("INVALID MONTH - POSSIBLE FAKE");
   if (!dayCode) throw new Error("INVALID DATE - POSSIBLE FAKE");
   let suffix = "";
-<<<<<<< HEAD
   for (let i = 0; i < 7; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
   const reference = `${yearCode}${monthCode}${dayCode}${suffix}`;
   if (reference.length !== 10) throw new Error("INVALID LENGTH");
   return reference;
-=======
-  for (let i = 0; i < 6; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
-  return `ULPH${suffix}`;
->>>>>>> 2c4d413d83488c04bf0d5ee9e205a03b9a23ee82
 }
 
 function feeFor(amount) {
@@ -104,7 +99,8 @@ async function snapshotFromRow(row) {
 }
 
 async function findRecipient(service, cfg, id, account) {
-  const filters = [`select=${cfg.name}`, `${cfg.field}=eq.${encodeURIComponent(id)}`, "limit=1"];
+  const selectedColumns = `${cfg.name},transaction_cost`;
+  const filters = [`select=${selectedColumns}`, `${cfg.field}=eq.${encodeURIComponent(id)}`, "limit=1"];
   if (service === "Paybill") filters.push(`account_number=eq.${encodeURIComponent(account)}`);
   const primary = db(`${cfg.table}?${filters.join("&")}`);
 
@@ -160,7 +156,9 @@ module.exports = async (req, res) => {
     }
 
     const record = await findRecipient(service, cfg, id, account);
-    if (!record) return res.status(422).json({ error: "The directory record could not be verified. Check the details and try again." });
+    if (!record || !String(record[cfg.name] || "").trim()) {
+      return res.status(422).json({ error: "The directory record could not be verified. Check the recipient details in the admin panel and try again." });
+    }
 
     const configuredFee = Number(record.transaction_cost);
     const fee = Number.isFinite(configuredFee) && configuredFee >= 0 ? configuredFee : feeFor(amount);
