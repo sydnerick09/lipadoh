@@ -34,10 +34,15 @@ function createTransactionReference(value = new Date()) {
   if (!monthCode) throw new Error("INVALID MONTH - POSSIBLE FAKE");
   if (!dayCode) throw new Error("INVALID DATE - POSSIBLE FAKE");
   let suffix = "";
+<<<<<<< HEAD
   for (let i = 0; i < 7; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
   const reference = `${yearCode}${monthCode}${dayCode}${suffix}`;
   if (reference.length !== 10) throw new Error("INVALID LENGTH");
   return reference;
+=======
+  for (let i = 0; i < 6; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
+  return `ULPH${suffix}`;
+>>>>>>> 2c4d413d83488c04bf0d5ee9e205a03b9a23ee82
 }
 
 function feeFor(amount) {
