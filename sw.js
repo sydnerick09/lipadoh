@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gweno-pwa-v4';
+const CACHE_NAME = 'gweno-pwa-v6';
 
 // Keep the install step light. It used to pre-download index.html (about 264 KB),
 // demo.html and store.html right after the first payment, competing with the
@@ -8,6 +8,8 @@ const APP_SHELL = [
   '/receipt.html',
   '/payment-flow.js',
   '/manifest.webmanifest',
+  '/demo-pwa.webmanifest',
+  '/demo.html',
   '/icons/gweno-192.png'
 ];
 

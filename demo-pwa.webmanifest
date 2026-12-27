@@ -1,0 +1,17 @@
+{
+  "id": "/demo-app",
+  "name": "Messages Demo",
+  "short_name": "Messages Demo",
+  "description": "Fullscreen message layout demo",
+  "start_url": "/demo.html?source=installed-demo",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#080a0d",
+  "theme_color": "#080a0d",
+  "icons": [
+    {"src": "/icons/gweno-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/gweno-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
