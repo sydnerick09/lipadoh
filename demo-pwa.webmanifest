@@ -5,9 +5,8 @@
   "description": "Fullscreen message layout demo",
   "start_url": "/demo.html?source=installed-demo",
   "scope": "/",
-  "display": "fullscreen",
+  "display": "standalone",
   "display_override": [
-    "fullscreen",
     "standalone"
   ],
   "orientation": "portrait",

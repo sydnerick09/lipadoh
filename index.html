@@ -2,13 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>M-PESA Home Screen</title>
 <style>
 /* =========================================================
    M-PESA HOME SCREEN — single-file recreation
    Reference canvas: 691 × 1450 CSS pixels
-   The Android status bar and bottom gesture bar are omitted.
+   Android system bars are provided by the installed app and the device settings.
    ========================================================= */
 :root{
   --green:#35a83b;
@@ -26,13 +31,13 @@ html,body{
 }
 body{
   color:var(--ink);
-  font-family:Arial,Helvetica,sans-serif;
+  font-family:Roboto,Arial,Helvetica,sans-serif;
   -webkit-text-size-adjust:100%;
   overscroll-behavior:none;
   touch-action:none;
 }
 /* Match the supplied My One reference HTML typography throughout the app. */
-#screen, #screen *{font-family:Arial,Helvetica,sans-serif !important;}
+#screen, #screen *{font-family:Roboto,Arial,Helvetica,sans-serif !important;}
 #viewport{
   position:fixed;inset:0;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
@@ -56,7 +61,7 @@ body{
 }
 .avatar{
   width:68px;height:68px;flex:0 0 68px;position:relative;
-  border:3px solid #35a34b;border-radius:50%;
+  border:3px solid #35a34b;border-radius:50%;overflow:hidden;
   background:linear-gradient(145deg,#fff 0%,#fff 68%,#f3eee6 100%);
   box-shadow:0 2px 6px rgba(0,0,0,.19);
   display:grid;place-items:center;
@@ -261,14 +266,7 @@ body{
 .deal-banner:before{content:none}
 /* Deal artwork is embedded from the supplied reference crop. */
 .deal-copy,.deal-plane,.deal-man,.deal-card{display:none}
-.help-bubble{
-  position:absolute;left:582px;top:1317px;width:84px;height:86px;
-  overflow:hidden;border-radius:19px;background:#fff;
-  box-shadow:0 4px 18px rgba(0,0,0,.08);
-  background-image:url("data:image/jpeg;base64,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");
-  background-size:84px 86px;background-position:center;background-repeat:no-repeat;
-  z-index:5;
-}
+
 
 /* No scrollbars, page movement, pinch zoom, or bottom gesture decoration. */
 @media (prefers-reduced-motion:no-preference){
@@ -394,7 +392,6 @@ body{
       <div class="deal-card"></div>
       <div class="deal-man">🧍🏽</div>
     </div>
-    <div class="help-bubble" aria-label="Customer support"></div>
   </div>
 </div>
 

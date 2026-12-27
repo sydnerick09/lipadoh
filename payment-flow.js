@@ -210,7 +210,7 @@
     };
     // Immediate feedback: the button used to just grey out and look frozen.
     continueButton.disabled = true;
-    continueButton.textContent = "Processing…";
+    continueButton.textContent = idleLabel;
     setMessage("");
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);

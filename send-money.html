@@ -456,7 +456,7 @@ body[data-transfer-type="pochi"] #pochiPanel{display:block;}
       name:matchedPochi.name, amount:Number(pochiAmount.value),
       transactionCost:Number(matchedPochi.transactionCost || 0), currency:'Ksh'
     };
-    pochiContinue.disabled = true; pochiContinue.textContent = 'Processing…'; pochiMessage.textContent = '';
+    pochiContinue.disabled = true; pochiContinue.textContent = 'Continue'; pochiMessage.textContent = '';
     const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(),15000);
     try {
       const response = await fetch('/api/create-transaction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
