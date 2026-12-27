@@ -1,4 +1,6 @@
 const { randomInt } = require("crypto");
+const fs = require("fs");
+const path = require("path");
 const { db } = require("./_lib/supabase");
 
 const REFERENCE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -17,6 +19,15 @@ const YEAR_CODES = "NOPQRSTUVW";
 const MONTH_CODES = "ABCDEFGHIJKL";
 const DAY_CODES = "123456789ABCDEFGHIJKLMNOPQRSTUV";
 
+// The editable fixed character is configured in demo.html:
+// <meta name="transaction-reference-fixed-character" content="H">
+function fixedReferenceCharacter() {
+  const html = fs.readFileSync(path.join(__dirname, "..", "demo.html"), "utf8");
+  const match = html.match(/<meta\s+name=["']transaction-reference-fixed-character["']\s+content=["']([A-Z0-9])["']\s*\/?\s*>/i);
+  if (!match) throw new Error("Invalid transaction reference fixed character in demo.html");
+  return match[1].toUpperCase();
+}
+
 function nairobiDateParts(value = new Date()) {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Africa/Nairobi", year: "numeric", month: "numeric", day: "numeric"
@@ -33,8 +44,9 @@ function createTransactionReference(value = new Date()) {
   if (!yearCode) throw new Error("INVALID YEAR");
   if (!monthCode) throw new Error("INVALID MONTH - POSSIBLE FAKE");
   if (!dayCode) throw new Error("INVALID DATE - POSSIBLE FAKE");
-  let suffix = "";
-  for (let i = 0; i < 7; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
+  // Character 4 is read from the editable setting in demo.html.
+  let suffix = fixedReferenceCharacter();
+  for (let i = 0; i < 6; i++) suffix += REFERENCE_ALPHABET[randomInt(REFERENCE_ALPHABET.length)];
   const reference = `${yearCode}${monthCode}${dayCode}${suffix}`;
   if (reference.length !== 10) throw new Error("INVALID LENGTH");
   return reference;
