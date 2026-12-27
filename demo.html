@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>MPESA Messages</title>
-<meta name="theme-color" content="#1d2119">
+<meta name="theme-color" content="#20231b">
   <meta name="transaction-reference-fixed-character" content="H">
 <link rel="manifest" href="/demo-pwa.webmanifest">
 <style>
@@ -15,8 +15,8 @@
   --first-width: 72.5%; --second-width: 61.5%; --sticker-width: 61.5%;
 }
 * { box-sizing: border-box; }
-html, body { background: #080a0d !important; margin: 0; width: 100%; min-width: 0; height: 100%; min-height: 100%; overflow: hidden; overscroll-behavior: none; }
-body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; color: var(--text); display: flex; justify-content: stretch; min-height: 100vh; min-height: 100dvh; }
+html, body { background: #20231b !important; margin: 0; width: 100%; min-width: 0; height: 100%; min-height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { background: #20231b !important; font-family: Roboto, Arial, sans-serif; color: var(--text); display: flex; justify-content: stretch; min-height: 100vh; min-height: 100dvh; }
 .phone { --vertical-zoom: 1; width: 100%; max-width: none; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--screen); touch-action: pan-y; padding-bottom: 0; }
 .topbar { height: var(--header-h); flex: 0 0 var(--header-h); display: flex; align-items: center; gap: 15px; padding: 0 18px; background: var(--header); border-bottom: 1px solid #ffffff0b; z-index: 2; }
 .back { width: 25px; flex: 0 0 25px; color: #e1e5dd; cursor:pointer; }
@@ -27,8 +27,8 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
 .menu { margin-left: auto; width: 24px; text-align: center; color: #d9ded5; font-size: 28px; line-height: 1; position: relative; }
 .menu:after { content: ""; position: absolute; right: -2px; top: -5px; width: 7px; height: 7px; border-radius: 50%; background: #efb1b9; }
 .messages { --text-scale: 1; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 5px 12px calc(112px + env(safe-area-inset-bottom)); scrollbar-width: none; touch-action: pan-y; }
-.reply-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #20231b; background-color: #20231b; border-radius: 22px 22px 0 0; padding: 17px 18px calc(18px + env(safe-area-inset-bottom)) 20px; box-shadow: none; }
-.reply-footer p { margin: 0; color: #e6e9e2; font-size: 18px; line-height: 1.49; letter-spacing: -.25px; overflow-wrap: anywhere; }
+.reply-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: #20231b; background-color: #20231b; border-radius: 22px 22px 0 0; padding: 15px 18px calc(16px + env(safe-area-inset-bottom)) 20px; box-shadow: none; }
+.reply-footer p { margin: 0; color: #e6e9e2; font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; overflow-wrap: anywhere; }
 .reply-footer a { color: #a7e8a0; text-decoration: underline; text-underline-offset: 2px; }
 .messages::-webkit-scrollbar { display: none; }
 .message-time { display: flex; justify-content: center; align-items: center; width: 100%; margin: 18px 0 12px; padding: 0; text-align: center; color: #a8b0a8; font-size: 14px; font-weight: 400; line-height: 1.3; letter-spacing: .1px; }
@@ -86,7 +86,7 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
   .avatar svg { width: 28px; height: 28px; }
   .contact-name { font-size: 20px; }
   .reply-footer { left: 0; right: 0; bottom: 0; padding: 15px 16px calc(16px + env(safe-area-inset-bottom)) 18px; }
-  .reply-footer p { font-size: 16px; }
+  .reply-footer p { font-size: 14px; font-weight: 400; }
 }
 @media (min-width: 431px) { .phone { width: 100%; max-width: none; } }
 .demo-watermark { position: fixed; z-index: 20; top: max(8px, env(safe-area-inset-top)); right: 10px; padding: 5px 9px; border: 1px solid #ffca28; border-radius: 5px; background: #332600; color: #ffe39a; font-size: 10px; font-weight: 800; letter-spacing: .8px; pointer-events: none; }
@@ -125,15 +125,7 @@ body { background: #080a0d !important; font-family: Roboto, Arial, sans-serif; c
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
-// Installed PWA uses display: fullscreen. In browser tabs, fullscreen can only
-// be requested following an explicit user gesture.
-document.addEventListener('dblclick', () => {
-  const isInstalledFullscreen = matchMedia('(display-mode: fullscreen)').matches;
-  if (!isInstalledFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen({navigationUI: 'hide'}).catch(() => {});
-  }
-});
-
+// Do not request browser fullscreen: Android must keep its native status and gesture bars visible.
 const messages = [
   "UL8H7K2P9A Confirmed. Ksh90.00 sent to HENRY MUGAI 0712***431 on 12/12/26 at 12:45 PM. New M-PESA balance is KshLoading…. Transaction cost, Ksh0.00. Amount you can transact within the day is 499,157.00.",
   "UL8H4M8Q2B Confirmed. You have received Ksh3,500.00 from NJERI WANJIKU 0721***492 on 12/12/26 at 12:20 PM. New M-PESA balance is KshLoading…. Invest & earn daily interest with ZIIDI on https://saf.cx/cF6ir",

@@ -2,7 +2,7 @@
   "id": "/demo-app",
   "name": "Messages Demo",
   "short_name": "Messages Demo",
-  "description": "Fullscreen message layout demo",
+  "description": "Message layout demo",
   "start_url": "/demo.html?source=installed-demo",
   "scope": "/",
   "display": "standalone",
@@ -10,8 +10,8 @@
     "standalone"
   ],
   "orientation": "portrait",
-  "background_color": "#080a0d",
-  "theme_color": "#1d2119",
+  "background_color": "#20231b",
+  "theme_color": "#20231b",
   "icons": [
     {
       "src": "/icons/gweno-192.png",

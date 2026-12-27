@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gweno-pwa-v6';
+const CACHE_NAME = 'gweno-pwa-v7';
 
 // Keep the install step light. It used to pre-download index.html (about 264 KB),
 // demo.html and store.html right after the first payment, competing with the
